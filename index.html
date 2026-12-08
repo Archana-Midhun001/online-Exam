@@ -912,15 +912,11 @@
         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
             <h3 class="text-lg font-extrabold text-slate-900">Admin Access Required</h3>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1">
-                Enter the administrator passkey to unlock candidate records and marks.
-            </p>
+            
             <div class="mt-2.5 rounded-lg bg-amber-50 border border-amber-200/80 px-3 py-2 text-[11px] text-amber-900">
-                <div><strong>Default Passkey:</strong> <code id="admin-passkey-hint"
-                        class="font-mono font-bold">1234</code></div>
-                <div class="text-amber-800/90 mt-0.5">Change <code class="font-mono">ADMIN_ACCESS_PIN</code> in <code
-                        class="font-mono">index.html</code> to set your own passkey.</div>
-            </div>
+                <div><strong>Adminstration use only</strong> <code id="admin-passkey-hint"
+                        class="font-mono font-bold"></code></div>
+                
             <form id="admin-pin-form" class="mt-4 space-y-3">
                 <input type="password" id="admin-pin-input" autocomplete="off" placeholder="Enter Admin PIN"
                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -1297,7 +1293,7 @@
         const MARKS_PER_QUESTION = 2;
         const PASSING_SCORE = 25; // 50% of 50
         const ATTEMPT_HISTORY_STORAGE_KEY = "aptitude_exam_attempt_history_v1";
-        const ADMIN_ACCESS_PIN = "1234"; // Change this PIN as needed for your admin console
+        const ADMIN_ACCESS_PIN = "Archana@1997@1989@2021"; // Change this PIN as needed for your admin console
         const ADMIN_UNLOCK_SESSION_KEY = "aptitude_exam_admin_unlocked_v1";
 
         function loadAttemptHistory() {
