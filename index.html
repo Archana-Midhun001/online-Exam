@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Aptitude Examination — 50 Marks (1 Hour Timed Test)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .font-mono-timer {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Custom scrollbar for question palette & review */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        @keyframes pulse-urgent {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+
+            50% {
+                transform: scale(1.03);
+                box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+            }
+        }
+
+        .timer-critical {
+            animation: pulse-urgent 1.2s infinite;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ==================== 1. WELCOME / SETUP SCREEN ==================== -->
+    <div id="setup-screen" class="flex-grow flex items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div class="max-w-3xl w-full bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+            <!-- Top Accent Banner -->
+            <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 px-6 py-8 sm:px-10 text-white">
+                <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                    <span
+                        class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-sm tracking-wide uppercase">
+                        Quantitative &amp; Logical Reasoning Assessment
+                    </span>
+                    <span
+                        class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-400/20 text-emerald-100 border border-emerald-300/30">
+                        Live 1-Hour Auto-Submit Timer
+                    </span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                    Online Aptitude Examination — 50 Marks (1 Hour Timed Test)
+                </h1>
+                <p class="mt-2 text-indigo-100 text-sm sm:text-base">
+                    Total Marks: 50 (25 MCQs &times; 2 Marks each) &nbsp;|&nbsp; Pass Mark: 25 (50%) &nbsp;|&nbsp;
+                    Duration: 60 Minutes (01:00:00) &nbsp;|&nbsp; Auto-submits on timeout.
+                </p>
+            </div>
+
+            <div class="p-6 sm:p-10 space-y-7">
+                <!-- Key Exam Metrics Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Marks</div>
+                        <div class="mt-1 text-2xl font-extrabold text-indigo-600">50</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Pass: 25 (50%)</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Questions</div>
+                        <div class="mt-1 text-2xl font-extrabold text-slate-800">25 MCQs</div>
+                        <div class="text-xs text-slate-400 mt-0.5">2 Marks Each</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Duration</div>
+                        <div class="mt-1 text-2xl font-extrabold text-amber-600">60:00</div>
+                        <div class="text-xs text-slate-400 mt-0.5">1 Hour Strict</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Negative Mark</div>
+                        <div class="mt-1 text-2xl font-extrabold text-emerald-600">None</div>
+                        <div class="text-xs text-slate-400 mt-0.5">0 Penalty</div>
+                    </div>
+                </div>
+
+                <!-- Aptitude Topic Weightage Summary -->
+                <div class="rounded-xl border border-indigo-200/80 bg-indigo-50/40 p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">
+                            Aptitude Syllabus &amp; Topic Weightage (25 Questions &bull; 50 Marks)
+                        </h2>
+                        <span class="text-xs font-semibold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md">
+                            5 Qs (10 Marks) per Topic
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                        <div
+                            class="bg-white rounded-lg border border-slate-200/90 p-3 flex items-center justify-between">
+                            <span class="font-semibold text-slate-800">1. Percentages, Ratios &amp; Proportions</span>
+                            <span class="font-bold text-indigo-600 shrink-0 ml-2">10m</span>
+                        </div>
+                        <div
+                            class="bg-white rounded-lg border border-slate-200/90 p-3 flex items-center justify-between">
+                            <span class="font-semibold text-slate-800">2. Profit, Loss, SI &amp; CI</span>
+                            <span class="font-bold text-indigo-600 shrink-0 ml-2">10m</span>
+                        </div>
+                        <div
+                            class="bg-white rounded-lg border border-slate-200/90 p-3 flex items-center justify-between">
+                            <span class="font-semibold text-slate-800">3. Time, Speed &amp; Work</span>
+                            <span class="font-bold text-indigo-600 shrink-0 ml-2">10m</span>
+                        </div>
+                        <div
+                            class="bg-white rounded-lg border border-slate-200/90 p-3 flex items-center justify-between">
+                            <span class="font-semibold text-slate-800">4. Series, Averages &amp; Simplification</span>
+                            <span class="font-bold text-indigo-600 shrink-0 ml-2">10m</span>
+                        </div>
+                        <div
+                            class="bg-white rounded-lg border border-slate-200/90 p-3 flex items-center justify-between sm:col-span-2 lg:col-span-2">
+                            <span class="font-semibold text-slate-800">5. Logical Reasoning, Syllogisms,
+                                Coding-Decoding, Blood Relations &amp; DI</span>
+                            <span class="font-bold text-purple-600 shrink-0 ml-2">10m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exam Rules & Instructions -->
+                <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-5">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2 mb-3">
+                        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Important Examination Rules
+                    </h2>
+                    <ul class="space-y-2.5 text-sm text-slate-700">
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2 shrink-0"></span>
+                            <span>This test contains <strong>25 Multiple-Choice Aptitude Questions</strong> worth
+                                <strong>2 marks each</strong> (Total: <strong>50 Marks</strong>; Pass Mark:
+                                <strong>25 Marks / 50%</strong>; <strong>0 negative marking</strong>).</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2 shrink-0"></span>
+                            <span>You have a strict <strong>1-Hour (60:00)</strong> countdown timer starting immediately
+                                when you click <em>&ldquo;Start Aptitude Exam&rdquo;</em>.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2 shrink-0"></span>
+                            <span><strong>Automatic Timeout Submission:</strong> When the clock hits <code
+                                    class="px-1.5 py-0.5 bg-white rounded border border-slate-200 text-xs font-mono">00:00:00</code>,
+                                all inputs are locked automatically and your exam is submitted immediately.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2 shrink-0"></span>
+                            <span>Use Single or All Questions view, filter the 1&ndash;25 palette by status, and mark
+                                items for review before submitting.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Candidate Details Form -->
+                <form id="candidate-form" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="candidate-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Candidate Full Name <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="candidate-name" required placeholder="e.g., Rohan Nair"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                        </div>
+                        <div>
+                            <label for="candidate-id" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Roll / Candidate ID <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="candidate-id" required placeholder="e.g., APT-2026-108"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                        </div>
+                    </div>
+
+                    <!-- Inline Validation Alert -->
+                    <div id="setup-error"
+                        class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-sm text-rose-700 font-medium flex items-center gap-2">
+                        <svg class="w-5 h-5 text-rose-500 shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Please enter both your Full Name and Roll / Candidate ID to begin.</span>
+                    </div>
+
+                    <div
+                        class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
+                        <label class="flex items-center gap-2.5 text-sm text-slate-600 cursor-pointer select-none">
+                            <input type="checkbox" id="agree-terms" checked
+                                class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+                            <span>I agree to abide by the timed examination rules.</span>
+                        </label>
+
+                        <button type="submit"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold shadow-lg shadow-indigo-600/25 transition-all cursor-pointer">
+                            <span>Start Aptitude Exam</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. ACTIVE EXAM INTERFACE ==================== -->
+    <div id="exam-screen" class="hidden flex-col min-h-screen">
+        <!-- Top Sticky Header -->
+        <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+                <!-- Exam & Candidate Info -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+                        50
+                    </div>
+                    <div class="truncate">
+                        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">
+                            Online Aptitude Examination — 50 Marks (1 Hour Timed Test)
+                        </h1>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 truncate">
+                            <span id="display-candidate-name" class="font-medium text-slate-700">Candidate</span>
+                            <span>&bull;</span>
+                            <span id="display-candidate-id" class="font-mono text-slate-600">ID</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Countdown Timer & Submit Button -->
+                <div class="flex items-center gap-3 sm:gap-4 ml-auto">
+                    <!-- Timer Pill -->
+                    <div id="timer-container"
+                        class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white border border-slate-800 transition-colors duration-300">
+                        <svg id="timer-icon" class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 leading-none font-semibold">
+                                Time Left</div>
+                            <div id="timer-display"
+                                class="font-mono-timer text-base sm:text-lg font-bold tracking-wider leading-tight">
+                                01:00:00
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button id="open-submit-modal-btn" type="button"
+                        class="px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                        Submit Exam
+                    </button>
+                </div>
+            </div>
+
+            <!-- Subtle Progress Bar -->
+            <div class="w-full bg-slate-100 h-1.5">
+                <div id="exam-progress-bar" class="bg-indigo-600 h-1.5 transition-all duration-300" style="width: 0%">
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Exam Content Grid -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Left / Main Question Workspace (8 cols on desktop) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <!-- View Mode Switcher & Question Meta Bar -->
+                    <div
+                        class="bg-white rounded-2xl border border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="question-counter-badge"
+                                class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-sm">
+                                Question 1 of 25
+                            </span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
+                                +2 Marks
+                            </span>
+                            <span id="question-category-badge"
+                                class="text-xs font-semibold text-indigo-800 bg-indigo-50/80 border border-indigo-200/70 px-2.5 py-1 rounded-md">
+                                Percentages, Ratios &amp; Proportions
+                            </span>
+                        </div>
+
+                        <!-- Toggle Single Question vs All Questions View -->
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/70">
+                            <button type="button" id="view-single-btn"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer">
+                                Single Question
+                            </button>
+                            <button type="button" id="view-all-btn"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                                All Questions
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SINGLE QUESTION CARD VIEW -->
+                    <div id="single-question-container"
+                        class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-6 sm:p-8">
+                            <!-- Question Text -->
+                            <h2 id="question-text"
+                                class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6">
+                                Loading question...
+                            </h2>
+
+                            <!-- Options List -->
+                            <div id="options-container" class="space-y-3.5" role="radiogroup"
+                                aria-label="Answer Options">
+                                <!-- Options injected dynamically via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Question Action Footer -->
+                        <div
+                            class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button type="button" id="mark-review-btn"
+                                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                    <span id="mark-review-text">Mark for Review</span>
+                                </button>
+
+                                <button type="button" id="clear-response-btn"
+                                    class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                                    Clear Selection
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2.5 ml-auto">
+                                <button type="button" id="prev-question-btn"
+                                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 19l-7-7 7-7" />
+                                    </svg>
+                                    <span>Previous</span>
+                                </button>
+
+                                <button type="button" id="next-question-btn"
+                                    class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                                    <span>Save &amp; Next</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ALL QUESTIONS LIST VIEW (Hidden by default) -->
+                    <div id="all-questions-container" class="hidden space-y-5">
+                        <!-- All 25 questions rendered here when toggled -->
+                    </div>
+                </div>
+
+                <!-- Right Sidebar: Question Navigation Palette (4 cols on desktop) -->
+                <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-24">
+                    <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-900 text-base">Question Palette</h3>
+                        <span id="palette-answered-summary"
+                            class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">
+                            0 / 25 Answered
+                        </span>
+                    </div>
+
+                    <!-- Palette Filter Tabs -->
+                    <div class="grid grid-cols-4 gap-1.5 pt-3 pb-2 text-[11px] font-semibold">
+                        <button type="button" data-palette-filter="all"
+                            class="palette-filter-btn px-2 py-1.5 rounded-lg bg-indigo-600 text-white transition cursor-pointer">
+                            All
+                        </button>
+                        <button type="button" data-palette-filter="answered"
+                            class="palette-filter-btn px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                            Answered
+                        </button>
+                        <button type="button" data-palette-filter="unanswered"
+                            class="palette-filter-btn px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                            Unanswered
+                        </button>
+                        <button type="button" data-palette-filter="review"
+                            class="palette-filter-btn px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                            Review
+                        </button>
+                    </div>
+
+                    <!-- Status Legend -->
+                    <div class="grid grid-cols-2 gap-2.5 py-3 text-xs text-slate-600 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block shrink-0"></span>
+                            <span>Answered (<strong id="count-answered">0</strong>)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block shrink-0"></span>
+                            <span>Marked Review (<strong id="count-review">0</strong>)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="w-3.5 h-3.5 rounded bg-rose-100 border border-rose-300 inline-block shrink-0"></span>
+                            <span>Unanswered (<strong id="count-unanswered">0</strong>)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block shrink-0"></span>
+                            <span>Not Visited (<strong id="count-not-visited">25</strong>)</span>
+                        </div>
+                    </div>
+
+                    <!-- 25 Numbered Buttons Grid -->
+                    <div id="question-palette-grid" class="grid grid-cols-5 gap-2.5 py-4">
+                        <!-- Palette buttons generated via JS -->
+                    </div>
+
+                    <!-- Sidebar Quick Submit -->
+                    <div class="pt-3 border-t border-slate-100">
+                        <button type="button" id="sidebar-submit-btn"
+                            class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition cursor-pointer">
+                            Submit Exam
+                        </button>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== 3. CONFIRMATION MODAL (MANUAL SUBMIT) ==================== -->
+    <div id="confirm-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-fade-in">
+            <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900">Submit Aptitude Examination?</h3>
+            <p class="text-sm text-slate-600 mt-1.5">
+                Once submitted, your responses will be graded out of 50 marks and locked. Review your attempt summary
+                below:
+            </p>
+
+            <!-- Summary Breakdown -->
+            <div class="my-5 bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2.5 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Total Questions:</span>
+                    <span class="font-bold text-slate-900">25 (50 Marks)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-emerald-700 font-medium">Answered Questions:</span>
+                    <span id="modal-answered-count" class="font-bold text-emerald-700">0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-amber-700 font-medium">Marked for Review:</span>
+                    <span id="modal-review-count" class="font-bold text-amber-700">0</span>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-slate-200">
+                    <span class="text-rose-600 font-medium">Unanswered Questions:</span>
+                    <span id="modal-unanswered-count" class="font-bold text-rose-600">25</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3">
+                <button type="button" id="cancel-submit-btn"
+                    class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition cursor-pointer">
+                    Continue Exam
+                </button>
+                <button type="button" id="confirm-submit-btn"
+                    class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                    Yes, Submit Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. TIMEOUT AUTO-SUBMIT MODAL ==================== -->
+    <div id="timeout-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border-2 border-rose-500 text-center">
+            <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <span
+                class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wider mb-2">
+                00:00:00 &mdash; Time Expired
+            </span>
+            <h3 class="text-2xl font-extrabold text-slate-900">Time Out!</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                <strong>Time Out! Your 1-hour timer has expired and your exam has been automatically submitted.</strong>
+                All inputs are now locked and your scorecard is ready.
+            </p>
+            <button type="button" id="view-timeout-results-btn"
+                class="mt-6 w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md transition cursor-pointer">
+                View Scorecard &amp; Answer Key
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 5. RESULTS & DETAILED REVIEW DASHBOARD ==================== -->
+    <div id="results-screen" class="hidden flex-col min-h-screen pb-12">
+        <!-- Results Header -->
+        <div class="bg-slate-900 text-white py-8 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
+            <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                        <span id="submission-reason-badge"
+                            class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Submitted Manually
+                        </span>
+                        <span id="result-candidate-info" class="text-xs text-slate-400 font-mono">
+                            Candidate &bull; ID
+                        </span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                        Aptitude Examination Scorecard &amp; Review
+                    </h1>
+                </div>
+
+                <button type="button" id="retake-exam-btn"
+                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 transition cursor-pointer shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>Retake Exam</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-6 space-y-8">
+            <!-- Timeout Banner on Scorecard if Auto-Submitted -->
+            <div id="results-timeout-banner"
+                class="hidden rounded-2xl bg-rose-50 border-2 border-rose-300 p-4 sm:p-5 text-rose-900 shadow-sm flex items-start gap-3.5">
+                <svg class="w-6 h-6 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div class="text-sm">
+                    <div class="font-bold text-rose-950">Time Out! Your 1-hour timer has expired and your exam has been
+                        automatically submitted.</div>
+                    <p class="text-rose-800 mt-0.5">Your responses saved up to <code
+                            class="font-mono font-bold">00:00:00</code> have been scored below.</p>
+                </div>
+            </div>
+
+            <!-- Top Scorecard Summary Card -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <!-- Score Hero Box -->
+                    <div
+                        class="md:col-span-5 flex flex-col items-center justify-center p-6 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+                        <span id="pass-fail-badge"
+                            class="px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3">
+                            PASSED
+                        </span>
+                        <div class="text-5xl font-black text-slate-900 tracking-tight">
+                            <span id="final-score">0</span><span class="text-2xl font-bold text-slate-400">/50</span>
+                        </div>
+                        <div class="mt-2 text-sm font-semibold text-slate-600">
+                            Percentage: <span id="final-percentage" class="text-indigo-600 font-bold">0%</span>
+                        </div>
+                        <div class="mt-1 text-xs text-slate-400">
+                            Pass Mark: 25 / 50 (50%)
+                        </div>
+                    </div>
+
+                    <!-- Detailed Metrics Grid -->
+                    <div class="md:col-span-7 grid grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+                            <div class="text-xs font-semibold uppercase text-emerald-800">Correct Answers</div>
+                            <div id="stat-correct" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+                            <div class="text-xs text-emerald-700/80 mt-0.5">+2 marks each</div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200/70">
+                            <div class="text-xs font-semibold uppercase text-rose-800">Wrong Answers</div>
+                            <div id="stat-wrong" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
+                            <div class="text-xs text-rose-700/80 mt-0.5">0 negative marks</div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="text-xs font-semibold uppercase text-slate-600">Unattempted</div>
+                            <div id="stat-unattempted" class="text-2xl font-extrabold text-slate-700 mt-1">0</div>
+                            <div class="text-xs text-slate-500 mt-0.5">Skipped questions</div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/70">
+                            <div class="text-xs font-semibold uppercase text-indigo-800">Time Taken</div>
+                            <div id="stat-time-taken"
+                                class="text-2xl font-extrabold text-indigo-600 font-mono-timer mt-1">00:00</div>
+                            <div class="text-xs text-indigo-700/80 mt-0.5">Out of 60:00 mins</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Topic-Wise Aptitude Performance Breakdown -->
+                <div class="pt-6 border-t border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">
+                            Topic-Wise Performance Breakdown (5 Questions &bull; 10 Marks Each)
+                        </h3>
+                        <span class="text-xs text-slate-500 font-medium">2 Marks per Question</span>
+                    </div>
+                    <div id="topic-breakdown-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Topic cards rendered dynamically via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Answer Key & Explanations -->
+            <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-xl font-bold text-slate-900">Answer Key &amp; Step-by-Step Explanations</h2>
+                    <!-- Filter Pills -->
+                    <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                        <button type="button" data-filter="all"
+                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white cursor-pointer">All
+                            (25)</button>
+                        <button type="button" data-filter="correct"
+                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Correct</button>
+                        <button type="button" data-filter="wrong"
+                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Incorrect</button>
+                        <button type="button" data-filter="unattempted"
+                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Unattempted</button>
+                    </div>
+                </div>
+
+                <div id="review-list-container" class="space-y-4">
+                    <!-- Review cards injected via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        /**
+         * 25 Multiple-Choice Aptitude Questions (2 Marks Each = 50 Marks Total)
+         * 5 Questions per Topic across the 5 Aptitude Domains
+         */
+        const APTITUDE_TOPICS = [
+            "Percentages, Ratios & Proportions",
+            "Profit, Loss, Simple & Compound Interest",
+            "Time, Speed & Distance / Time & Work",
+            "Number Series, Averages & Simplification",
+            "Logical Reasoning, Syllogisms, Coding-Decoding, Blood Relations & DI"
+        ];
+
+        const EXAM_QUESTIONS = [
+            // --- TOPIC 1: Percentages, Ratios & Proportions (Q1 - Q5) ---
+            {
+                id: 1,
+                category: "Percentages, Ratios & Proportions",
+                question: "A number is first increased by 20% and then decreased by 25%. What is the net percentage change in the number?",
+                options: [
+                    "5% decrease",
+                    "10% decrease",
+                    "12.5% decrease",
+                    "5% increase"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Suppose the original number is 100. After a 20% increase, it becomes 100 × 1.20 = 120.\nStep 2: After a 25% decrease on 120, it becomes 120 × (1 − 0.25) = 120 × 0.75 = 90.\nStep 3: Net change = (90 − 100) / 100 × 100% = −10%, which is a 10% decrease."
+            },
+            {
+                id: 2,
+                category: "Percentages, Ratios & Proportions",
+                question: "If A : B = 3 : 4 and B : C = 6 : 5, what is the ratio A : B : C in simplest form?",
+                options: [
+                    "9 : 12 : 10",
+                    "3 : 4 : 5",
+                    "18 : 24 : 15",
+                    "6 : 8 : 5"
+                ],
+                correctIndex: 0,
+                explanation: "Step 1: Find the LCM of B's ratio parts (4 and 6), which is 12.\nStep 2: Scale A : B = 3 : 4 by 3 → 9 : 12.\nStep 3: Scale B : C = 6 : 5 by 2 → 12 : 10. Combining gives A : B : C = 9 : 12 : 10."
+            },
+            {
+                id: 3,
+                category: "Percentages, Ratios & Proportions",
+                question: "In a college exam, 72% of students passed Mathematics and 68% passed English, while 12% failed in both subjects. What percentage of students passed in both subjects?",
+                options: [
+                    "40%",
+                    "52%",
+                    "28%",
+                    "60%"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Students who passed at least one subject = 100% − 12% (failed both) = 88%.\nStep 2: Using n(M ∪ E) = n(M) + n(E) − n(M ∩ E): 88% = 72% + 68% − Both = 140% − Both.\nStep 3: Both = 140% − 88% = 52%."
+            },
+            {
+                id: 4,
+                category: "Percentages, Ratios & Proportions",
+                question: "An amount of ₹1,800 is divided among X, Y, and Z in the ratio 2 : 3 : 4. How much more does Z receive than X?",
+                options: [
+                    "₹200",
+                    "₹300",
+                    "₹400",
+                    "₹600"
+                ],
+                correctIndex: 2,
+                explanation: "Step 1: Total ratio parts = 2 + 3 + 4 = 9 parts.\nStep 2: Value of 1 part = ₹1,800 / 9 = ₹200.\nStep 3: Difference between Z (4 parts) and X (2 parts) = (4 − 2) × ₹200 = 2 × ₹200 = ₹400."
+            },
+            {
+                id: 5,
+                category: "Percentages, Ratios & Proportions",
+                question: "The price of sugar rises by 25%. By what percentage must a family reduce its consumption so that total expenditure on sugar remains unchanged?",
+                options: [
+                    "25%",
+                    "20%",
+                    "16.67%",
+                    "30%"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Reduction % needed to keep expenditure constant = [r / (100 + r)] × 100%, where r = 25.\nStep 2: (25 / 125) × 100% = (1 / 5) × 100% = 20%."
+            },
+
+            // --- TOPIC 2: Profit, Loss, Simple & Compound Interest (Q6 - Q10) ---
+            {
+                id: 6,
+                category: "Profit, Loss, Simple & Compound Interest",
+                question: "A shopkeeper buys an article for ₹640 and sells it for ₹800. What is the percentage profit?",
+                options: [
+                    "20%",
+                    "22.5%",
+                    "25%",
+                    "16%"
+                ],
+                correctIndex: 2,
+                explanation: "Step 1: Profit = Selling Price − Cost Price = ₹800 − ₹640 = ₹160.\nStep 2: Profit % = (Profit / Cost Price) × 100 = (160 / 640) × 100 = (1 / 4) × 100 = 25%."
+            },
+            {
+                id: 7,
+                category: "Profit, Loss, Simple & Compound Interest",
+                question: "By selling a chair for ₹1,080, a trader loses 10%. At what price should it be sold to gain 15%?",
+                options: [
+                    "₹1,200",
+                    "₹1,320",
+                    "₹1,380",
+                    "₹1,242"
+                ],
+                correctIndex: 2,
+                explanation: "Step 1: Since SP at 10% loss is 90% of CP, Cost Price = ₹1,080 / 0.90 = ₹1,200.\nStep 2: Required SP for 15% gain = ₹1,200 × 1.15 = ₹1,380."
+            },
+            {
+                id: 8,
+                category: "Profit, Loss, Simple & Compound Interest",
+                question: "What is the simple interest on ₹5,000 at 8% per annum for 3 years?",
+                options: [
+                    "₹1,000",
+                    "₹1,200",
+                    "₹1,298.56",
+                    "₹400"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Use Simple Interest formula SI = (P × R × T) / 100.\nStep 2: SI = (5,000 × 8 × 3) / 100 = 120,000 / 100 = ₹1,200."
+            },
+            {
+                id: 9,
+                category: "Profit, Loss, Simple & Compound Interest",
+                question: "What is the compound interest on ₹10,000 at 10% per annum for 2 years, compounded annually?",
+                options: [
+                    "₹2,000",
+                    "₹2,100",
+                    "₹2,200",
+                    "₹1,100"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Amount A = P(1 + R/100)^T = 10,000 × (1 + 0.10)^2 = 10,000 × 1.21 = ₹12,100.\nStep 2: Compound Interest CI = A − P = ₹12,100 − ₹10,000 = ₹2,100."
+            },
+            {
+                id: 10,
+                category: "Profit, Loss, Simple & Compound Interest",
+                question: "A merchant marks an item 40% above its cost price of ₹500 and offers a 10% discount on the marked price. What is the profit earned?",
+                options: [
+                    "₹130",
+                    "₹150",
+                    "₹200",
+                    "₹180"
+                ],
+                correctIndex: 0,
+                explanation: "Step 1: Marked Price MP = ₹500 × 1.40 = ₹700.\nStep 2: Selling Price after 10% discount = ₹700 × 0.90 = ₹630.\nStep 3: Profit = ₹630 − ₹500 = ₹130."
+            },
+
+            // --- TOPIC 3: Time, Speed & Distance / Time & Work (Q11 - Q15) ---
+            {
+                id: 11,
+                category: "Time, Speed & Distance / Time & Work",
+                question: "A car travels 180 km in 3 hours and then returns the same 180 km in 2 hours. What is the average speed for the entire journey?",
+                options: [
+                    "75 km/h",
+                    "72 km/h",
+                    "60 km/h",
+                    "65 km/h"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Total distance = 180 km + 180 km = 360 km.\nStep 2: Total time = 3 hours + 2 hours = 5 hours.\nStep 3: Average speed = Total distance / Total time = 360 / 5 = 72 km/h."
+            },
+            {
+                id: 12,
+                category: "Time, Speed & Distance / Time & Work",
+                question: "Worker A can complete a task in 12 days and Worker B can complete the same task in 18 days. How many days will they take working together?",
+                options: [
+                    "6 days",
+                    "7.2 days",
+                    "8 days",
+                    "15 days"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Combined daily work = (1/12) + (1/18) = (3 + 2) / 36 = 5/36 of the task per day.\nStep 2: Time taken together = 36 / 5 = 7.2 days (7 1/5 days)."
+            },
+            {
+                id: 13,
+                category: "Time, Speed & Distance / Time & Work",
+                question: "A train 150 meters long is running at a speed of 54 km/h. How much time will it take to cross a stationary pole?",
+                options: [
+                    "8 seconds",
+                    "10 seconds",
+                    "12 seconds",
+                    "15 seconds"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Convert speed to m/s: 54 × (5 / 18) = 15 m/s.\nStep 2: Time to cross a pole = Length of train / Speed = 150 m / 15 m/s = 10 seconds."
+            },
+            {
+                id: 14,
+                category: "Time, Speed & Distance / Time & Work",
+                question: "If 8 men working 6 hours a day finish a piece of work in 15 days, how many days will 12 men take working 5 hours a day to finish the same work?",
+                options: [
+                    "10 days",
+                    "12 days",
+                    "8 days",
+                    "9 days"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Using M1 × H1 × D1 = M2 × H2 × D2: 8 × 6 × 15 = 12 × 5 × D2.\nStep 2: 720 = 60 × D2 → D2 = 720 / 60 = 12 days."
+            },
+            {
+                id: 15,
+                category: "Time, Speed & Distance / Time & Work",
+                question: "Two cyclists start from the same point moving in opposite directions at 14 km/h and 16 km/h. How far apart will they be after 2.5 hours?",
+                options: [
+                    "5 km",
+                    "40 km",
+                    "75 km",
+                    "80 km"
+                ],
+                correctIndex: 2,
+                explanation: "Step 1: Relative speed in opposite directions = 14 km/h + 16 km/h = 30 km/h.\nStep 2: Distance apart after 2.5 hours = 30 × 2.5 = 75 km."
+            },
+
+            // --- TOPIC 4: Number Series, Averages & Simplification (Q16 - Q20) ---
+            {
+                id: 16,
+                category: "Number Series, Averages & Simplification",
+                question: "Find the next number in the series: 3, 7, 15, 31, 63, ?",
+                options: [
+                    "95",
+                    "126",
+                    "127",
+                    "128"
+                ],
+                correctIndex: 2,
+                explanation: "Step 1: Observe the pattern: each term is (previous term × 2) + 1.\nStep 2: 3×2+1=7, 7×2+1=15, 15×2+1=31, 31×2+1=63.\nStep 3: Next term = 63 × 2 + 1 = 126 + 1 = 127."
+            },
+            {
+                id: 17,
+                category: "Number Series, Averages & Simplification",
+                question: "The average of 5 numbers is 42. If a 6th number is added, the average of all 6 numbers becomes 45. What is the 6th number?",
+                options: [
+                    "54",
+                    "60",
+                    "48",
+                    "63"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Sum of the first 5 numbers = 5 × 42 = 210.\nStep 2: Sum of all 6 numbers = 6 × 45 = 270.\nStep 3: 6th number = 270 − 210 = 60."
+            },
+            {
+                id: 18,
+                category: "Number Series, Averages & Simplification",
+                question: "Simplify: 144 ÷ 12 + 6 × 4 − 10",
+                options: [
+                    "26",
+                    "22",
+                    "38",
+                    "18"
+                ],
+                correctIndex: 0,
+                explanation: "Step 1: Follow BODMAS (Division and Multiplication first): 144 ÷ 12 = 12, and 6 × 4 = 24.\nStep 2: Addition and Subtraction left to right: 12 + 24 − 10 = 36 − 10 = 26."
+            },
+            {
+                id: 19,
+                category: "Number Series, Averages & Simplification",
+                question: "Find the missing term in the series: 2, 6, 12, 20, 30, ?",
+                options: [
+                    "40",
+                    "42",
+                    "44",
+                    "36"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Check differences between consecutive terms: +4, +6, +8, +10.\nStep 2: The next difference is +12 (or n × (n + 1) for n = 1..6: 6 × 7 = 42).\nStep 3: 30 + 12 = 42."
+            },
+            {
+                id: 20,
+                category: "Number Series, Averages & Simplification",
+                question: "What is the value of (0.6)² + (0.8)² + 2(0.6)(0.8)?",
+                options: [
+                    "1.00",
+                    "1.40",
+                    "1.96",
+                    "2.00"
+                ],
+                correctIndex: 2,
+                explanation: "Step 1: Recognize the algebraic identity a² + b² + 2ab = (a + b)² with a = 0.6 and b = 0.8.\nStep 2: (0.6 + 0.8)² = (1.4)² = 1.96."
+            },
+
+            // --- TOPIC 5: Logical Reasoning, Syllogisms, Coding-Decoding, Blood Relations & DI (Q21 - Q25) ---
+            {
+                id: 21,
+                category: "Logical Reasoning, Syllogisms, Coding-Decoding, Blood Relations & DI",
+                question: "In a certain code language, if 'CODE' is written as 'DPEF', how is 'EXAM' written in that same code?",
+                options: [
+                    "FYBN",
+                    "DWZL",
+                    "FZBM",
+                    "EYBL"
+                ],
+                correctIndex: 0,
+                explanation: "Step 1: Each letter is shifted forward by +1 in the alphabet: C→D, O→P, D→E, E→F.\nStep 2: Apply +1 to 'EXAM': E→F, X→Y, A→B, M→N.\nStep 3: Result = 'FYBN'."
+            },
+            {
+                id: 22,
+                category: "Logical Reasoning, Syllogisms, Coding-Decoding, Blood Relations & DI",
+                question: "Statements: All pens are pencils. Some pencils are erasers.\nConclusion I: Some pens are erasers.\nConclusion II: Some erasers are pencils.\nWhich conclusion(s) logically follow?",
+                options: [
+                    "Only Conclusion I follows",
+                    "Only Conclusion II follows",
+                    "Both I and II follow",
+                    "Neither I nor II follows"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: 'Some pencils are erasers' directly converts to 'Some erasers are pencils', so Conclusion II definitely follows.\nStep 2: Because 'pens' and 'erasers' need not overlap within the set of pencils, Conclusion I does not necessarily follow."
+            },
+            {
+                id: 23,
+                category: "Logical Reasoning, Syllogisms, Coding-Decoding, Blood Relations & DI",
+                question: "Pointing to a photograph, Ravi says, \"She is the daughter of my grandfather's only son.\" How is the girl in the photograph related to Ravi?",
+                options: [
+                    "Mother",
+                    "Sister",
+                    "Cousin",
+                    "Aunt"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: Ravi's grandfather's only son is Ravi's father.\nStep 2: The daughter of Ravi's father is Ravi's sister."
+            },
+            {
+                id: 24,
+                category: "Logical Reasoning, Syllogisms, Coding-Decoding, Blood Relations & DI",
+                question: "Data Interpretation: A company's quarterly sales (in ₹ lakhs) are Q1: 40, Q2: 50, Q3: 70, and Q4: 40. What percentage of the total annual sales occurred in Q3?",
+                options: [
+                    "25%",
+                    "30%",
+                    "35%",
+                    "40%"
+                ],
+                correctIndex: 2,
+                explanation: "Step 1: Total annual sales = 40 + 50 + 70 + 40 = ₹200 lakhs.\nStep 2: Q3 share = (70 / 200) × 100% = 35%."
+            },
+            {
+                id: 25,
+                category: "Logical Reasoning, Syllogisms, Coding-Decoding, Blood Relations & DI",
+                question: "Which number replaces the question mark in the sequence: 2, 3, 5, 7, 11, ?",
+                options: [
+                    "12",
+                    "13",
+                    "14",
+                    "15"
+                ],
+                correctIndex: 1,
+                explanation: "Step 1: The sequence lists consecutive prime numbers (numbers divisible only by 1 and themselves): 2, 3, 5, 7, 11.\nStep 2: The next prime number after 11 is 13."
+            }
+        ];
+
+        // ==================== EXAM CONFIGURATION & STATE ====================
+        const EXAM_DURATION_SECONDS = 60 * 60; // 1 Hour = 3600 seconds
+        const MARKS_PER_QUESTION = 2;
+        const PASSING_SCORE = 25; // 50% of 50
+
+        let state = {
+            candidateName: "",
+            candidateId: "",
+            currentQuestionIndex: 0,
+            answers: Array(EXAM_QUESTIONS.length).fill(null), // null or 0..3
+            visited: Array(EXAM_QUESTIONS.length).fill(false),
+            markedForReview: Array(EXAM_QUESTIONS.length).fill(false),
+            remainingSeconds: EXAM_DURATION_SECONDS,
+            timerInterval: null,
+            isSubmitted: false,
+            submissionReason: "Manual Submission",
+            viewMode: "single", // 'single' or 'all'
+            paletteFilter: "all" // 'all', 'answered', 'unanswered', 'review'
+        };
+
+        // ==================== DOM REFERENCES ====================
+        const setupScreen = document.getElementById("setup-screen");
+        const examScreen = document.getElementById("exam-screen");
+        const resultsScreen = document.getElementById("results-screen");
+
+        const candidateForm = document.getElementById("candidate-form");
+        const setupError = document.getElementById("setup-error");
+
+        const timerDisplay = document.getElementById("timer-display");
+        const timerContainer = document.getElementById("timer-container");
+        const timerIcon = document.getElementById("timer-icon");
+
+        const confirmModal = document.getElementById("confirm-modal");
+        const timeoutModal = document.getElementById("timeout-modal");
+
+        // ==================== 1. SETUP & START EXAM ====================
+        candidateForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const nameInput = document.getElementById("candidate-name").value.trim();
+            const idInput = document.getElementById("candidate-id").value.trim();
+            const agreed = document.getElementById("agree-terms").checked;
+
+            if (!nameInput || !idInput || !agreed) {
+                setupError.classList.remove("hidden");
+                return;
+            }
+
+            setupError.classList.add("hidden");
+            state.candidateName = nameInput;
+            state.candidateId = idInput;
+
+            document.getElementById("display-candidate-name").textContent = state.candidateName;
+            document.getElementById("display-candidate-id").textContent = state.candidateId;
+
+            // Transition to Exam Screen
+            setupScreen.classList.add("hidden");
+            examScreen.classList.remove("hidden");
+            examScreen.classList.add("flex");
+
+            // Mark first question visited & render
+            state.visited[0] = true;
+            state.paletteFilter = "all";
+            renderQuestionPalette();
+            renderCurrentQuestion();
+            updateStatsAndProgress();
+            startCountdownTimer();
+        });
+
+        // ==================== 2. 1-HOUR COUNTDOWN TIMER & AUTO-SUBMIT ====================
+        function formatTimeHMS(totalSeconds) {
+            const safeSec = Math.max(0, Math.floor(totalSeconds));
+            const hrs = Math.floor(safeSec / 3600);
+            const mins = Math.floor((safeSec % 3600) / 60);
+            const secs = safeSec % 60;
+            return [hrs, mins, secs].map(v => String(v).padStart(2, "0")).join(":");
+        }
+
+        function formatTimeMMSS(totalSeconds) {
+            const safeSec = Math.max(0, Math.floor(totalSeconds));
+            const mins = Math.floor(safeSec / 60);
+            const secs = safeSec % 60;
+            return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
+
+        function updateTimerVisuals() {
+            timerDisplay.textContent = formatTimeHMS(state.remainingSeconds);
+
+            // Reset classes
+            timerContainer.classList.remove("bg-slate-900", "border-slate-800", "bg-amber-600", "border-amber-500", "bg-rose-600", "border-rose-500", "timer-critical");
+            timerIcon.classList.remove("text-emerald-400", "text-amber-100", "text-white");
+
+            if (state.remainingSeconds <= 120) {
+                // Critical: Under 2 minutes (120s)
+                timerContainer.classList.add("bg-rose-600", "border-rose-500", "timer-critical");
+                timerIcon.classList.add("text-white");
+            } else if (state.remainingSeconds <= 600) {
+                // Warning: Under 10 minutes (600s)
+                timerContainer.classList.add("bg-amber-600", "border-amber-500");
+                timerIcon.classList.add("text-amber-100");
+            } else {
+                // Normal state
+                timerContainer.classList.add("bg-slate-900", "border-slate-800");
+                timerIcon.classList.add("text-emerald-400");
+            }
+        }
+
+        function startCountdownTimer() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            updateTimerVisuals();
+
+            state.timerInterval = setInterval(() => {
+                if (state.isSubmitted) {
+                    clearInterval(state.timerInterval);
+                    return;
+                }
+
+                state.remainingSeconds--;
+                updateTimerVisuals();
+
+                if (state.remainingSeconds <= 0) {
+                    state.remainingSeconds = 0;
+                    updateTimerVisuals();
+                    clearInterval(state.timerInterval);
+                    handleAutoTimeoutSubmit();
+                }
+            }, 1000);
+        }
+
+        function handleAutoTimeoutSubmit() {
+            // Immediately lock all inputs
+            state.isSubmitted = true;
+            confirmModal.classList.add("hidden");
+            confirmModal.classList.remove("flex");
+
+            // Disable all interactive inputs in exam screen
+            examScreen.querySelectorAll("button, input").forEach(el => {
+                el.disabled = true;
+            });
+
+            // Show Timeout Modal
+            timeoutModal.classList.remove("hidden");
+            timeoutModal.classList.add("flex");
+        }
+
+        document.getElementById("view-timeout-results-btn").addEventListener("click", () => {
+            timeoutModal.classList.add("hidden");
+            timeoutModal.classList.remove("flex");
+            finalizeAndSubmitExam("Auto-Submitted (Time Out)");
+        });
+
+        // ==================== 3. QUESTION RENDERING & NAVIGATION ====================
+        const optionLetters = ["A", "B", "C", "D"];
+
+        function renderCurrentQuestion() {
+            if (state.isSubmitted) return;
+
+            const idx = state.currentQuestionIndex;
+            const q = EXAM_QUESTIONS[idx];
+            state.visited[idx] = true;
+
+            document.getElementById("question-counter-badge").textContent = `Question ${idx + 1} of ${EXAM_QUESTIONS.length}`;
+            document.getElementById("question-category-badge").textContent = q.category;
+            document.getElementById("question-text").textContent = `${q.id}. ${q.question}`;
+
+            // Mark for review button label
+            const reviewBtnText = document.getElementById("mark-review-text");
+            reviewBtnText.textContent = state.markedForReview[idx] ? "Marked for Review" : "Mark for Review";
+
+            // Prev / Next button states
+            document.getElementById("prev-question-btn").disabled = idx === 0;
+            const nextBtn = document.getElementById("next-question-btn");
+            nextBtn.querySelector("span").textContent = idx === EXAM_QUESTIONS.length - 1 ? "Save Question" : "Save & Next";
+
+            // Render Options
+            const optionsContainer = document.getElementById("options-container");
+            optionsContainer.innerHTML = "";
+
+            q.options.forEach((optText, optIdx) => {
+                const isSelected = state.answers[idx] === optIdx;
+                const optionBtn = document.createElement("button");
+                optionBtn.type = "button";
+                optionBtn.setAttribute("role", "radio");
+                optionBtn.setAttribute("aria-checked", isSelected ? "true" : "false");
+
+                optionBtn.className = `w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-3.5 cursor-pointer group ${isSelected
+                        ? "border-indigo-600 bg-indigo-50/80 text-slate-900 shadow-sm"
+                        : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50/70 text-slate-700"
+                    }`;
+
+                optionBtn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 transition-colors ${isSelected
+                        ? "bg-indigo-600 text-white"
+                        : "bg-slate-100 text-slate-600 group-hover:bg-indigo-100 group-hover:text-indigo-700"
+                    }">
+                        ${optionLetters[optIdx]}
+                    </span>
+                    <span class="text-sm sm:text-base font-medium leading-snug">${escapeHTML(optText)}</span>
+                `;
+
+                optionBtn.addEventListener("click", () => {
+                    if (state.isSubmitted) return;
+                    state.answers[idx] = optIdx;
+                    renderCurrentQuestion();
+                    updateStatsAndProgress();
+                    renderQuestionPalette();
+                });
+
+                optionsContainer.appendChild(optionBtn);
+            });
+
+            renderQuestionPalette();
+            updateStatsAndProgress();
+        }
+
+        function renderAllQuestionsView() {
+            const container = document.getElementById("all-questions-container");
+            container.innerHTML = "";
+
+            EXAM_QUESTIONS.forEach((q, qIdx) => {
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4";
+
+                const isReview = state.markedForReview[qIdx];
+                let optionsHTML = "";
+
+                q.options.forEach((optText, optIdx) => {
+                    const checked = state.answers[qIdx] === optIdx;
+                    optionsHTML += `
+                        <button type="button" data-q="${qIdx}" data-opt="${optIdx}"
+                            class="all-view-option w-full text-left p-3.5 rounded-xl border transition flex items-center gap-3 cursor-pointer ${checked
+                            ? "border-indigo-600 bg-indigo-50/80 text-slate-900 font-semibold"
+                            : "border-slate-200 hover:border-indigo-300 text-slate-700"
+                        }">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${checked ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600"
+                        }">${optionLetters[optIdx]}</span>
+                            <span class="text-sm">${escapeHTML(optText)}</span>
+                        </button>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">Q${q.id} (+2 Marks)</span>
+                            <span class="text-xs font-medium text-indigo-800 bg-indigo-50/70 border border-indigo-200/60 px-2 py-0.5 rounded">${escapeHTML(q.category)}</span>
+                        </div>
+                        <button type="button" data-q="${qIdx}"
+                            class="all-view-review text-xs font-semibold px-3 py-1 rounded-lg border transition cursor-pointer ${isReview
+                        ? "bg-amber-100 border-amber-300 text-amber-900"
+                        : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-amber-50"
+                    }">
+                            ${isReview ? "Marked for Review" : "Mark for Review"}
+                        </button>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHTML(q.question)}</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optionsHTML}</div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            // Attach listeners for All Questions view
+            container.querySelectorAll(".all-view-option").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    if (state.isSubmitted) return;
+                    const qIdx = Number(btn.getAttribute("data-q"));
+                    const optIdx = Number(btn.getAttribute("data-opt"));
+                    state.answers[qIdx] = optIdx;
+                    state.visited[qIdx] = true;
+                    renderAllQuestionsView();
+                    updateStatsAndProgress();
+                    renderQuestionPalette();
+                });
+            });
+
+            container.querySelectorAll(".all-view-review").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    if (state.isSubmitted) return;
+                    const qIdx = Number(btn.getAttribute("data-q"));
+                    state.markedForReview[qIdx] = !state.markedForReview[qIdx];
+                    renderAllQuestionsView();
+                    updateStatsAndProgress();
+                    renderQuestionPalette();
+                });
+            });
+        }
+
+        // View Switcher Buttons
+        const viewSingleBtn = document.getElementById("view-single-btn");
+        const viewAllBtn = document.getElementById("view-all-btn");
+        const singleQuestionContainer = document.getElementById("single-question-container");
+        const allQuestionsContainer = document.getElementById("all-questions-container");
+
+        function switchViewMode(mode) {
+            state.viewMode = mode;
+            if (mode === "single") {
+                viewSingleBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer";
+                viewAllBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+                singleQuestionContainer.classList.remove("hidden");
+                allQuestionsContainer.classList.add("hidden");
+                renderCurrentQuestion();
+            } else {
+                viewAllBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer";
+                viewSingleBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+                singleQuestionContainer.classList.add("hidden");
+                allQuestionsContainer.classList.remove("hidden");
+                EXAM_QUESTIONS.forEach((_, i) => {state.visited[i] = true;});
+                renderAllQuestionsView();
+                updateStatsAndProgress();
+                renderQuestionPalette();
+            }
+        }
+
+        viewSingleBtn.addEventListener("click", () => switchViewMode("single"));
+        viewAllBtn.addEventListener("click", () => switchViewMode("all"));
+
+        // Action Buttons: Mark for Review, Clear, Previous, Next
+        document.getElementById("mark-review-btn").addEventListener("click", () => {
+            if (state.isSubmitted) return;
+            const idx = state.currentQuestionIndex;
+            state.markedForReview[idx] = !state.markedForReview[idx];
+            renderCurrentQuestion();
+            updateStatsAndProgress();
+        });
+
+        document.getElementById("clear-response-btn").addEventListener("click", () => {
+            if (state.isSubmitted) return;
+            const idx = state.currentQuestionIndex;
+            state.answers[idx] = null;
+            renderCurrentQuestion();
+            updateStatsAndProgress();
+        });
+
+        document.getElementById("prev-question-btn").addEventListener("click", () => {
+            if (state.isSubmitted) return;
+            if (state.currentQuestionIndex > 0) {
+                state.currentQuestionIndex--;
+                renderCurrentQuestion();
+            }
+        });
+
+        document.getElementById("next-question-btn").addEventListener("click", () => {
+            if (state.isSubmitted) return;
+            if (state.currentQuestionIndex < EXAM_QUESTIONS.length - 1) {
+                state.currentQuestionIndex++;
+                renderCurrentQuestion();
+            } else {
+                openConfirmModal();
+            }
+        });
+
+        function renderQuestionPalette() {
+            const grid = document.getElementById("question-palette-grid");
+            grid.innerHTML = "";
+
+            const visibleIndices = EXAM_QUESTIONS
+                .map((_, idx) => idx)
+                .filter(idx => {
+                    const isAnswered = state.answers[idx] !== null;
+                    const isReview = state.markedForReview[idx];
+                    if (state.paletteFilter === "answered") return isAnswered;
+                    if (state.paletteFilter === "unanswered") return !isAnswered;
+                    if (state.paletteFilter === "review") return isReview;
+                    return true;
+                });
+
+            if (visibleIndices.length === 0) {
+                grid.className = "py-4 text-center text-xs text-slate-400";
+                grid.textContent = "No questions in this filter.";
+                return;
+            }
+
+            grid.className = "grid grid-cols-5 gap-2.5 py-4";
+
+            visibleIndices.forEach(idx => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = idx + 1;
+
+                const isCurrent = state.viewMode === "single" && state.currentQuestionIndex === idx;
+                const isAnswered = state.answers[idx] !== null;
+                const isReview = state.markedForReview[idx];
+                const isVisited = state.visited[idx];
+
+                let statusClasses = "bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200"; // Not Visited
+
+                if (isReview) {
+                    statusClasses = "bg-amber-400 border-amber-500 text-slate-950 font-bold";
+                } else if (isAnswered) {
+                    statusClasses = "bg-emerald-500 border-emerald-600 text-white font-bold";
+                } else if (isVisited) {
+                    statusClasses = "bg-rose-100 border-rose-300 text-rose-800 font-semibold";
+                }
+
+                const ringClass = isCurrent ? "ring-2 ring-offset-2 ring-indigo-600 scale-105" : "";
+
+                btn.className = `h-10 rounded-xl border text-sm font-semibold transition-all cursor-pointer flex items-center justify-center ${statusClasses} ${ringClass}`;
+
+                btn.addEventListener("click", () => {
+                    if (state.isSubmitted) return;
+                    state.currentQuestionIndex = idx;
+                    if (state.viewMode === "all") {
+                        switchViewMode("single");
+                    } else {
+                        renderCurrentQuestion();
+                    }
+                });
+
+                grid.appendChild(btn);
+            });
+        }
+
+        // Palette Filter Buttons
+        document.querySelectorAll(".palette-filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                state.paletteFilter = btn.getAttribute("data-palette-filter");
+                document.querySelectorAll(".palette-filter-btn").forEach(b => {
+                    b.className = "palette-filter-btn px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+                });
+                btn.className = "palette-filter-btn px-2 py-1.5 rounded-lg bg-indigo-600 text-white transition cursor-pointer";
+                renderQuestionPalette();
+            });
+        });
+
+        function updateStatsAndProgress() {
+            const total = EXAM_QUESTIONS.length;
+            let answered = 0;
+            let review = 0;
+            let notVisited = 0;
+
+            for (let i = 0; i < total; i++) {
+                if (state.answers[i] !== null) answered++;
+                if (state.markedForReview[i]) review++;
+                if (!state.visited[i]) notVisited++;
+            }
+
+            const unanswered = total - answered;
+            const pct = Math.round((answered / total) * 100);
+
+            document.getElementById("palette-answered-summary").textContent = `${answered} / ${total} Answered`;
+            document.getElementById("count-answered").textContent = answered;
+            document.getElementById("count-review").textContent = review;
+            document.getElementById("count-unanswered").textContent = unanswered;
+            document.getElementById("count-not-visited").textContent = notVisited;
+            document.getElementById("exam-progress-bar").style.width = `${pct}%`;
+        }
+
+        // ==================== 4. MANUAL SUBMIT CONFIRMATION MODAL ====================
+        function openConfirmModal() {
+            if (state.isSubmitted) return;
+            const total = EXAM_QUESTIONS.length;
+            const answered = state.answers.filter(a => a !== null).length;
+            const review = state.markedForReview.filter(Boolean).length;
+            const unanswered = total - answered;
+
+            document.getElementById("modal-answered-count").textContent = answered;
+            document.getElementById("modal-review-count").textContent = review;
+            document.getElementById("modal-unanswered-count").textContent = unanswered;
+
+            confirmModal.classList.remove("hidden");
+            confirmModal.classList.add("flex");
+        }
+
+        function closeConfirmModal() {
+            confirmModal.classList.add("hidden");
+            confirmModal.classList.remove("flex");
+        }
+
+        document.getElementById("open-submit-modal-btn").addEventListener("click", openConfirmModal);
+        document.getElementById("sidebar-submit-btn").addEventListener("click", openConfirmModal);
+        document.getElementById("cancel-submit-btn").addEventListener("click", closeConfirmModal);
+
+        document.getElementById("confirm-submit-btn").addEventListener("click", () => {
+            closeConfirmModal();
+            finalizeAndSubmitExam("Submitted Manually");
+        });
+
+        // ==================== 5. RESULTS & SCORECARD CALCULATION ====================
+        function finalizeAndSubmitExam(reason) {
+            state.isSubmitted = true;
+            state.submissionReason = reason;
+            if (state.timerInterval) clearInterval(state.timerInterval);
+
+            // Calculate scores & per-topic stats
+            let correctCount = 0;
+            let wrongCount = 0;
+            let unattemptedCount = 0;
+            const topicCorrectMap = {};
+            const topicTotalMap = {};
+            APTITUDE_TOPICS.forEach(t => {
+                topicCorrectMap[t] = 0;
+                topicTotalMap[t] = 0;
+            });
+
+            EXAM_QUESTIONS.forEach((q, idx) => {
+                topicTotalMap[q.category] = (topicTotalMap[q.category] || 0) + 1;
+                const userAns = state.answers[idx];
+                if (userAns === null) {
+                    unattemptedCount++;
+                } else if (userAns === q.correctIndex) {
+                    correctCount++;
+                    topicCorrectMap[q.category] = (topicCorrectMap[q.category] || 0) + 1;
+                } else {
+                    wrongCount++;
+                }
+            });
+
+            const totalScore = correctCount * MARKS_PER_QUESTION;
+            const maxScore = EXAM_QUESTIONS.length * MARKS_PER_QUESTION; // 50
+            const percentage = Math.round((totalScore / maxScore) * 100);
+            const isPassed = totalScore >= PASSING_SCORE;
+            const secondsTaken = EXAM_DURATION_SECONDS - state.remainingSeconds;
+
+            // Update Results Header, Timeout Banner & Badges
+            const timeoutBanner = document.getElementById("results-timeout-banner");
+            const reasonBadge = document.getElementById("submission-reason-badge");
+            reasonBadge.textContent = reason;
+            if (reason.includes("Time Out")) {
+                reasonBadge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30";
+                timeoutBanner.classList.remove("hidden");
+            } else {
+                reasonBadge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+                timeoutBanner.classList.add("hidden");
+            }
+
+            document.getElementById("result-candidate-info").textContent = `${state.candidateName} • ${state.candidateId}`;
+
+            const passFailBadge = document.getElementById("pass-fail-badge");
+            if (isPassed) {
+                passFailBadge.textContent = "PASSED";
+                passFailBadge.className = "px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 bg-emerald-100 text-emerald-800 border border-emerald-200";
+            } else {
+                passFailBadge.textContent = "FAILED";
+                passFailBadge.className = "px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 bg-rose-100 text-rose-800 border border-rose-200";
+            }
+
+            document.getElementById("final-score").textContent = totalScore;
+            document.getElementById("final-percentage").textContent = `${percentage}%`;
+            document.getElementById("stat-correct").textContent = correctCount;
+            document.getElementById("stat-wrong").textContent = wrongCount;
+            document.getElementById("stat-unattempted").textContent = unattemptedCount;
+            document.getElementById("stat-time-taken").textContent = formatTimeMMSS(secondsTaken);
+
+            // Render Topic-wise Aptitude Breakdown
+            const topicGrid = document.getElementById("topic-breakdown-grid");
+            topicGrid.innerHTML = "";
+            APTITUDE_TOPICS.forEach((topicName, tIdx) => {
+                const totalQs = topicTotalMap[topicName] || 5;
+                const corrQs = topicCorrectMap[topicName] || 0;
+                const topicMarks = corrQs * MARKS_PER_QUESTION;
+                const topicMaxMarks = totalQs * MARKS_PER_QUESTION;
+                const pct = Math.round((topicMarks / topicMaxMarks) * 100);
+
+                const card = document.createElement("div");
+                card.className = "p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Topic ${tIdx + 1}</span>
+                            <span class="text-sm font-extrabold text-slate-900 shrink-0">${topicMarks} / ${topicMaxMarks}</span>
+                        </div>
+                        <h4 class="text-xs font-bold text-slate-800 leading-snug mb-2.5">${escapeHTML(topicName)}</h4>
+                    </div>
+                    <div>
+                        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                            <div class="bg-indigo-600 h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="text-[11px] text-slate-500 mt-1.5">${corrQs}/${totalQs} correct (${pct}%)</div>
+                    </div>
+                `;
+                topicGrid.appendChild(card);
+            });
+
+            // Reset filter pills to All and Render Detailed Review Cards
+            document.querySelectorAll(".review-filter-btn").forEach((b, idx) => {
+                b.className = idx === 0
+                    ? "review-filter-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white cursor-pointer"
+                    : "review-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer";
+            });
+            renderReviewList("all");
+
+            // Switch to Results Screen
+            examScreen.classList.add("hidden");
+            examScreen.classList.remove("flex");
+            resultsScreen.classList.remove("hidden");
+            resultsScreen.classList.add("flex");
+            window.scrollTo({top: 0, behavior: "smooth"});
+        }
+
+        function renderReviewList(filter) {
+            const container = document.getElementById("review-list-container");
+            container.innerHTML = "";
+
+            EXAM_QUESTIONS.forEach((q, idx) => {
+                const userAns = state.answers[idx];
+                const isCorrect = userAns === q.correctIndex;
+                const isUnattempted = userAns === null;
+
+                if (filter === "correct" && !isCorrect) return;
+                if (filter === "wrong" && (isCorrect || isUnattempted)) return;
+                if (filter === "unattempted" && !isUnattempted) return;
+
+                let statusBadge = "";
+                let borderAccent = "border-slate-200";
+                let marksText = "0 / +2 Marks";
+
+                if (isCorrect) {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Correct</span>`;
+                    borderAccent = "border-emerald-200";
+                    marksText = "+2 / +2 Marks";
+                } else if (isUnattempted) {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Unattempted</span>`;
+                    borderAccent = "border-slate-200";
+                } else {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Incorrect</span>`;
+                    borderAccent = "border-rose-200";
+                }
+
+                let optionsHTML = "";
+                q.options.forEach((opt, optIdx) => {
+                    const isUserChoice = userAns === optIdx;
+                    const isRightAnswer = q.correctIndex === optIdx;
+
+                    let optStyle = "border-slate-200 bg-white text-slate-600";
+                    let tag = "";
+
+                    if (isRightAnswer) {
+                        optStyle = "border-emerald-500 bg-emerald-50/90 text-emerald-950 font-semibold";
+                        tag = `<span class="ml-auto text-xs font-bold text-emerald-700 shrink-0">Correct Answer</span>`;
+                    } else if (isUserChoice && !isRightAnswer) {
+                        optStyle = "border-rose-400 bg-rose-50/90 text-rose-950 font-semibold";
+                        tag = `<span class="ml-auto text-xs font-bold text-rose-700 shrink-0">Your Choice</span>`;
+                    }
+
+                    optionsHTML += `
+                        <div class="p-3 rounded-xl border ${optStyle} flex items-center gap-2.5 text-sm">
+                            <span class="w-6 h-6 rounded-md bg-white border border-current/20 flex items-center justify-center text-xs font-bold shrink-0">
+                                ${optionLetters[optIdx]}
+                            </span>
+                            <span>${escapeHTML(opt)}</span>
+                            ${tag}
+                        </div>
+                    `;
+                });
+
+                const card = document.createElement("div");
+                card.className = `bg-white rounded-2xl border-2 ${borderAccent} p-5 sm:p-6 shadow-sm space-y-4`;
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-extrabold text-slate-900">Question ${q.id}</span>
+                            <span class="text-xs font-medium text-indigo-800 bg-indigo-50 border border-indigo-200/70 px-2 py-0.5 rounded">${escapeHTML(q.category)}</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xs font-bold text-slate-600">${marksText}</span>
+                            ${statusBadge}
+                        </div>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHTML(q.question)}</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${optionsHTML}
+                    </div>
+                    <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3.5 text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">
+                        <strong class="text-indigo-900">Step-by-Step Explanation:</strong>
+${escapeHTML(q.explanation)}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            if (container.children.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
+                        No questions match the selected filter.
+                    </div>
+                `;
+            }
+        }
+
+        // Review Filter Pills
+        document.querySelectorAll(".review-filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".review-filter-btn").forEach(b => {
+                    b.className = "review-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer";
+                });
+                btn.className = "review-filter-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white cursor-pointer";
+                renderReviewList(btn.getAttribute("data-filter"));
+            });
+        });
+
+        // ==================== 6. RETAKE EXAM RESET ====================
+        document.getElementById("retake-exam-btn").addEventListener("click", () => {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+
+            // Re-enable all buttons/inputs in exam screen
+            examScreen.querySelectorAll("button, input").forEach(el => {
+                el.disabled = false;
+            });
+
+            // Reset state
+            state = {
+                candidateName: "",
+                candidateId: "",
+                currentQuestionIndex: 0,
+                answers: Array(EXAM_QUESTIONS.length).fill(null),
+                visited: Array(EXAM_QUESTIONS.length).fill(false),
+                markedForReview: Array(EXAM_QUESTIONS.length).fill(false),
+                remainingSeconds: EXAM_DURATION_SECONDS,
+                timerInterval: null,
+                isSubmitted: false,
+                submissionReason: "Manual Submission",
+                viewMode: "single",
+                paletteFilter: "all"
+            };
+
+            updateTimerVisuals();
+            switchViewMode("single");
+
+            resultsScreen.classList.add("hidden");
+            resultsScreen.classList.remove("flex");
+            setupScreen.classList.remove("hidden");
+            window.scrollTo({top: 0, behavior: "smooth"});
+        });
+
+        // Utility: Prevent XSS when injecting strings
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+
+</html>
