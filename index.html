@@ -13,11 +13,73 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
         rel="stylesheet">
+    <!-- SheetJS (XLSX) CDN for native Excel export with fallback -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+            background-color: #f4f7f6;
             color: #0f172a;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        html.dark-theme body {
+            background-color: #0b1120;
+            color: #e2e8f0;
+        }
+
+        html.dark-theme .bg-white {
+            background-color: #111827 !important;
+        }
+
+        html.dark-theme .bg-slate-50 {
+            background-color: #1e293b !important;
+        }
+
+        html.dark-theme .bg-slate-100 {
+            background-color: #1e293b !important;
+        }
+
+        html.dark-theme .border-slate-200,
+        html.dark-theme .border-slate-200\/80,
+        html.dark-theme .border-slate-200\/90,
+        html.dark-theme .border-slate-300,
+        html.dark-theme .border-slate-100 {
+            border-color: #283548 !important;
+        }
+
+        html.dark-theme .text-slate-900 {
+            color: #f8fafc !important;
+        }
+
+        html.dark-theme .text-slate-800 {
+            color: #f1f5f9 !important;
+        }
+
+        html.dark-theme .text-slate-700 {
+            color: #cbd5e1 !important;
+        }
+
+        html.dark-theme .text-slate-600 {
+            color: #94a3b8 !important;
+        }
+
+        html.dark-theme .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+
+        html.dark-theme input[type="text"] {
+            background-color: #0f172a;
+            color: #f8fafc;
+            border-color: #334155;
+        }
+
+        html.dark-theme ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        html.dark-theme ::-webkit-scrollbar-thumb {
+            background: #334155;
         }
 
         .font-mono-timer {
@@ -61,29 +123,64 @@
             animation: pulse-urgent 1.2s infinite;
         }
     </style>
+    <script>
+        (function () {
+            try {
+                const saved = localStorage.getItem("aptitude_exam_theme");
+                if (saved === "dark") {
+                    document.documentElement.classList.add("dark-theme");
+                }
+            } catch (e) {
+                // Ignore storage access restrictions
+            }
+        })();
+    </script>
 </head>
 
-<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-200 selection:text-emerald-950">
 
     <!-- ==================== 1. WELCOME / SETUP SCREEN ==================== -->
     <div id="setup-screen" class="flex-grow flex items-center justify-center p-4 sm:p-6 lg:p-8">
         <div class="max-w-3xl w-full bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
             <!-- Top Accent Banner -->
-            <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 px-6 py-8 sm:px-10 text-white">
-                <div class="flex flex-wrap items-center gap-2.5 mb-3">
-                    <span
-                        class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-sm tracking-wide uppercase">
-                        Quantitative &amp; Logical Reasoning Assessment
-                    </span>
-                    <span
-                        class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-400/20 text-emerald-100 border border-emerald-300/30">
-                        Live 1-Hour Auto-Submit Timer
-                    </span>
+            <div class="bg-gradient-to-r from-emerald-800 via-teal-700 to-slate-800 px-6 py-8 sm:px-10 text-white">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span
+                            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/15 backdrop-blur-sm tracking-wide uppercase">
+                            Quantitative &amp; Logical Reasoning Assessment
+                        </span>
+                        <span
+                            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-100 border border-amber-300/30">
+                            Live 1-Hour Auto-Submit Timer
+                        </span>
+                    </div>
+
+                    <!-- Theme Switcher Button (Setup) -->
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="open-admin-btn" title="Admin Records (Password Required)"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-100 text-xs font-semibold border border-amber-300/30 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <span>Admin Records (<span id="setup-admin-count">0</span>)</span>
+                        </button>
+
+                        <button type="button" id="theme-toggle-setup"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                            </svg>
+                            <span class="theme-label">Dark Theme</span>
+                        </button>
+                    </div>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
                     Online Aptitude Examination — 50 Marks (1 Hour Timed Test)
                 </h1>
-                <p class="mt-2 text-indigo-100 text-sm sm:text-base">
+                <p class="mt-2 text-emerald-100 text-sm sm:text-base">
                     Total Marks: 50 (25 MCQs &times; 2 Marks each) &nbsp;|&nbsp; Pass Mark: 25 (50%) &nbsp;|&nbsp;
                     Duration: 60 Minutes (01:00:00) &nbsp;|&nbsp; Auto-submits on timeout.
                 </p>
@@ -94,7 +191,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
                         <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Marks</div>
-                        <div class="mt-1 text-2xl font-extrabold text-indigo-600">50</div>
+                        <div class="mt-1 text-2xl font-extrabold text-emerald-600">50</div>
                         <div class="text-xs text-slate-400 mt-0.5">Pass: 25 (50%)</div>
                     </div>
                     <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
@@ -109,18 +206,18 @@
                     </div>
                     <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
                         <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Negative Mark</div>
-                        <div class="mt-1 text-2xl font-extrabold text-emerald-600">None</div>
+                        <div class="mt-1 text-2xl font-extrabold text-teal-600">None</div>
                         <div class="text-xs text-slate-400 mt-0.5">0 Penalty</div>
                     </div>
                 </div>
 
                 <!-- Aptitude Topic Weightage Summary -->
-                <div class="rounded-xl border border-indigo-200/80 bg-indigo-50/40 p-4 sm:p-5">
+                <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-4 sm:p-5">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
                             Aptitude Syllabus &amp; Topic Weightage (25 Questions &bull; 50 Marks)
                         </h2>
-                        <span class="text-xs font-semibold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md">
+                        <span class="text-xs font-semibold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">
                             5 Qs (10 Marks) per Topic
                         </span>
                     </div>
@@ -128,28 +225,28 @@
                         <div
                             class="bg-white rounded-lg border border-slate-200/90 p-3 flex items-center justify-between">
                             <span class="font-semibold text-slate-800">1. Percentages, Ratios &amp; Proportions</span>
-                            <span class="font-bold text-indigo-600 shrink-0 ml-2">10m</span>
+                            <span class="font-bold text-emerald-600 shrink-0 ml-2">10m</span>
                         </div>
                         <div
                             class="bg-white rounded-lg border border-slate-200/90 p-3 flex items-center justify-between">
                             <span class="font-semibold text-slate-800">2. Profit, Loss, SI &amp; CI</span>
-                            <span class="font-bold text-indigo-600 shrink-0 ml-2">10m</span>
+                            <span class="font-bold text-emerald-600 shrink-0 ml-2">10m</span>
                         </div>
                         <div
                             class="bg-white rounded-lg border border-slate-200/90 p-3 flex items-center justify-between">
                             <span class="font-semibold text-slate-800">3. Time, Speed &amp; Work</span>
-                            <span class="font-bold text-indigo-600 shrink-0 ml-2">10m</span>
+                            <span class="font-bold text-emerald-600 shrink-0 ml-2">10m</span>
                         </div>
                         <div
                             class="bg-white rounded-lg border border-slate-200/90 p-3 flex items-center justify-between">
                             <span class="font-semibold text-slate-800">4. Series, Averages &amp; Simplification</span>
-                            <span class="font-bold text-indigo-600 shrink-0 ml-2">10m</span>
+                            <span class="font-bold text-emerald-600 shrink-0 ml-2">10m</span>
                         </div>
                         <div
                             class="bg-white rounded-lg border border-slate-200/90 p-3 flex items-center justify-between sm:col-span-2 lg:col-span-2">
                             <span class="font-semibold text-slate-800">5. Logical Reasoning, Syllogisms,
                                 Coding-Decoding, Blood Relations &amp; DI</span>
-                            <span class="font-bold text-purple-600 shrink-0 ml-2">10m</span>
+                            <span class="font-bold text-teal-600 shrink-0 ml-2">10m</span>
                         </div>
                     </div>
                 </div>
@@ -157,7 +254,7 @@
                 <!-- Exam Rules & Instructions -->
                 <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-5">
                     <h2 class="text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2 mb-3">
-                        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -165,24 +262,24 @@
                     </h2>
                     <ul class="space-y-2.5 text-sm text-slate-700">
                         <li class="flex items-start gap-2.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2 shrink-0"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
                             <span>This test contains <strong>25 Multiple-Choice Aptitude Questions</strong> worth
                                 <strong>2 marks each</strong> (Total: <strong>50 Marks</strong>; Pass Mark:
                                 <strong>25 Marks / 50%</strong>; <strong>0 negative marking</strong>).</span>
                         </li>
                         <li class="flex items-start gap-2.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2 shrink-0"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
                             <span>You have a strict <strong>1-Hour (60:00)</strong> countdown timer starting immediately
                                 when you click <em>&ldquo;Start Aptitude Exam&rdquo;</em>.</span>
                         </li>
                         <li class="flex items-start gap-2.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2 shrink-0"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
                             <span><strong>Automatic Timeout Submission:</strong> When the clock hits <code
                                     class="px-1.5 py-0.5 bg-white rounded border border-slate-200 text-xs font-mono">00:00:00</code>,
                                 all inputs are locked automatically and your exam is submitted immediately.</span>
                         </li>
                         <li class="flex items-start gap-2.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2 shrink-0"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
                             <span>Use Single or All Questions view, filter the 1&ndash;25 palette by status, and mark
                                 items for review before submitting.</span>
                         </li>
@@ -197,14 +294,14 @@
                                 Candidate Full Name <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" id="candidate-name" required placeholder="e.g., Rohan Nair"
-                                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
                         </div>
                         <div>
                             <label for="candidate-id" class="block text-sm font-semibold text-slate-700 mb-1.5">
                                 Roll / Candidate ID <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" id="candidate-id" required placeholder="e.g., APT-2026-108"
-                                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
                         </div>
                     </div>
 
@@ -223,12 +320,12 @@
                         class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
                         <label class="flex items-center gap-2.5 text-sm text-slate-600 cursor-pointer select-none">
                             <input type="checkbox" id="agree-terms" checked
-                                class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+                                class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
                             <span>I agree to abide by the timed examination rules.</span>
                         </label>
 
                         <button type="submit"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold shadow-lg shadow-indigo-600/25 transition-all cursor-pointer">
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold shadow-lg shadow-emerald-600/25 transition-all cursor-pointer">
                             <span>Start Aptitude Exam</span>
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -249,7 +346,7 @@
                 <!-- Exam & Candidate Info -->
                 <div class="flex items-center gap-3 min-w-0">
                     <div
-                        class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+                        class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
                         50
                     </div>
                     <div class="truncate">
@@ -264,8 +361,14 @@
                     </div>
                 </div>
 
-                <!-- Live Countdown Timer & Submit Button -->
-                <div class="flex items-center gap-3 sm:gap-4 ml-auto">
+                <!-- Live Countdown Timer, Theme Toggle & Submit Button -->
+                <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
+                    <!-- Theme Switcher Button (Exam Header) -->
+                    <button type="button" id="theme-toggle-exam"
+                        class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                        <span class="theme-label">Dark</span>
+                    </button>
+
                     <!-- Timer Pill -->
                     <div id="timer-container"
                         class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white border border-slate-800 transition-colors duration-300">
@@ -294,7 +397,7 @@
 
             <!-- Subtle Progress Bar -->
             <div class="w-full bg-slate-100 h-1.5">
-                <div id="exam-progress-bar" class="bg-indigo-600 h-1.5 transition-all duration-300" style="width: 0%">
+                <div id="exam-progress-bar" class="bg-emerald-600 h-1.5 transition-all duration-300" style="width: 0%">
                 </div>
             </div>
         </header>
@@ -310,14 +413,14 @@
                         class="bg-white rounded-2xl border border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
                         <div class="flex flex-wrap items-center gap-2">
                             <span id="question-counter-badge"
-                                class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-sm">
+                                class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold text-sm">
                                 Question 1 of 25
                             </span>
                             <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
                                 +2 Marks
                             </span>
                             <span id="question-category-badge"
-                                class="text-xs font-semibold text-indigo-800 bg-indigo-50/80 border border-indigo-200/70 px-2.5 py-1 rounded-md">
+                                class="text-xs font-semibold text-teal-900 bg-teal-50/90 border border-teal-200/70 px-2.5 py-1 rounded-md">
                                 Percentages, Ratios &amp; Proportions
                             </span>
                         </div>
@@ -325,7 +428,7 @@
                         <!-- Toggle Single Question vs All Questions View -->
                         <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/70">
                             <button type="button" id="view-single-btn"
-                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer">
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-700 shadow-sm transition cursor-pointer">
                                 Single Question
                             </button>
                             <button type="button" id="view-all-btn"
@@ -382,7 +485,7 @@
                                 </button>
 
                                 <button type="button" id="next-question-btn"
-                                    class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                                    class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
                                     <span>Save &amp; Next</span>
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -412,7 +515,7 @@
                     <!-- Palette Filter Tabs -->
                     <div class="grid grid-cols-4 gap-1.5 pt-3 pb-2 text-[11px] font-semibold">
                         <button type="button" data-palette-filter="all"
-                            class="palette-filter-btn px-2 py-1.5 rounded-lg bg-indigo-600 text-white transition cursor-pointer">
+                            class="palette-filter-btn px-2 py-1.5 rounded-lg bg-emerald-600 text-white transition cursor-pointer">
                             All
                         </button>
                         <button type="button" data-palette-filter="answered"
@@ -557,126 +660,284 @@
                         <span id="result-candidate-info" class="text-xs text-slate-400 font-mono">
                             Candidate &bull; ID
                         </span>
+                        <span id="attempt-history-count-badge"
+                            class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/10 text-slate-200 border border-white/15">
+                            1 Attempt Recorded
+                        </span>
                     </div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
                         Aptitude Examination Scorecard &amp; Review
                     </h1>
                 </div>
 
-                <button type="button" id="retake-exam-btn"
-                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 transition cursor-pointer shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                    <span>Retake Exam</span>
-                </button>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <button type="button" id="download-excel-btn"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-bold shadow-md transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Download Excel (.xlsx)</span>
+                    </button>
+
+                    <button type="button" id="retake-exam-btn"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            <button type="button" id="results-open-admin-btn" title="Admin Records (Password Required)"
+                                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-sm font-semibold border border-amber-300/30 transition cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <span>Admin Records</span>
+                            </button>
+                </div>
             </div>
         </div>
 
-        <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-6 space-y-8">
-            <!-- Timeout Banner on Scorecard if Auto-Submitted -->
-            <div id="results-timeout-banner"
-                class="hidden rounded-2xl bg-rose-50 border-2 border-rose-300 p-4 sm:p-5 text-rose-900 shadow-sm flex items-start gap-3.5">
-                <svg class="w-6 h-6 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor"
-                    viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <div class="text-sm">
-                    <div class="font-bold text-rose-950">Time Out! Your 1-hour timer has expired and your exam has been
-                        automatically submitted.</div>
-                    <p class="text-rose-800 mt-0.5">Your responses saved up to <code
-                            class="font-mono font-bold">00:00:00</code> have been scored below.</p>
-                </div>
-            </div>
-
-            <!-- Top Scorecard Summary Card -->
-            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8 space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                    <!-- Score Hero Box -->
-                    <div
-                        class="md:col-span-5 flex flex-col items-center justify-center p-6 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+        <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            <!-- Score Summary Banner -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div
+                    class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+                    <div>
                         <span id="pass-fail-badge"
-                            class="px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3">
+                            class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 bg-emerald-100 text-emerald-800 border border-emerald-200">
                             PASSED
                         </span>
-                        <div class="text-5xl font-black text-slate-900 tracking-tight">
-                            <span id="final-score">0</span><span class="text-2xl font-bold text-slate-400">/50</span>
-                        </div>
-                        <div class="mt-2 text-sm font-semibold text-slate-600">
-                            Percentage: <span id="final-percentage" class="text-indigo-600 font-bold">0%</span>
-                        </div>
-                        <div class="mt-1 text-xs text-slate-400">
-                            Pass Mark: 25 / 50 (50%)
-                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                            Total Marks Obtained: <span id="final-score" class="text-emerald-600">0</span> <span
+                                class="text-slate-400 font-semibold text-lg">/ 50</span>
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-1">
+                            Percentage Score: <strong id="final-percentage" class="text-slate-800">0%</strong> &bull;
+                            Pass Threshold: 25 Marks (50%) &bull; 2 Marks per Question
+                        </p>
                     </div>
 
-                    <!-- Detailed Metrics Grid -->
-                    <div class="md:col-span-7 grid grid-cols-2 gap-4">
-                        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
-                            <div class="text-xs font-semibold uppercase text-emerald-800">Correct Answers</div>
-                            <div id="stat-correct" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
-                            <div class="text-xs text-emerald-700/80 mt-0.5">+2 marks each</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                        <div class="bg-emerald-50 border border-emerald-200/80 rounded-xl px-4 py-3">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Correct</div>
+                            <div id="stat-correct" class="text-xl font-extrabold text-emerald-800 mt-0.5">0</div>
                         </div>
-
-                        <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200/70">
-                            <div class="text-xs font-semibold uppercase text-rose-800">Wrong Answers</div>
-                            <div id="stat-wrong" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
-                            <div class="text-xs text-rose-700/80 mt-0.5">0 negative marks</div>
+                        <div class="bg-rose-50 border border-rose-200/80 rounded-xl px-4 py-3">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Incorrect</div>
+                            <div id="stat-wrong" class="text-xl font-extrabold text-rose-800 mt-0.5">0</div>
                         </div>
-
-                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <div class="text-xs font-semibold uppercase text-slate-600">Unattempted</div>
-                            <div id="stat-unattempted" class="text-2xl font-extrabold text-slate-700 mt-1">0</div>
-                            <div class="text-xs text-slate-500 mt-0.5">Skipped questions</div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Unattempted</div>
+                            <div id="stat-unattempted" class="text-xl font-extrabold text-slate-800 mt-0.5">0</div>
                         </div>
-
-                        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/70">
-                            <div class="text-xs font-semibold uppercase text-indigo-800">Time Taken</div>
+                        <div class="bg-indigo-50 border border-indigo-200/80 rounded-xl px-4 py-3">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Time Taken</div>
                             <div id="stat-time-taken"
-                                class="text-2xl font-extrabold text-indigo-600 font-mono-timer mt-1">00:00</div>
-                            <div class="text-xs text-indigo-700/80 mt-0.5">Out of 60:00 mins</div>
+                                class="font-mono-timer text-xl font-extrabold text-indigo-800 mt-0.5">00:00</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Topic-Wise Aptitude Performance Breakdown -->
-                <div class="pt-6 border-t border-slate-100 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">
-                            Topic-Wise Performance Breakdown (5 Questions &bull; 10 Marks Each)
-                        </h3>
-                        <span class="text-xs text-slate-500 font-medium">2 Marks per Question</span>
-                    </div>
+                <!-- Topic-Wise Marks Breakdown -->
+                <div class="pt-6">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-4">
+                        Topic-Wise Marks Breakdown (10 Marks per Topic)
+                    </h3>
                     <div id="topic-breakdown-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <!-- Topic cards rendered dynamically via JS -->
+                        <!-- Topic cards rendered dynamically -->
                     </div>
                 </div>
             </div>
 
-            <!-- Detailed Answer Key & Explanations -->
-            <div class="space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="text-xl font-bold text-slate-900">Answer Key &amp; Step-by-Step Explanations</h2>
-                    <!-- Filter Pills -->
-                    <div class="flex flex-wrap gap-2 text-xs font-semibold">
-                        <button type="button" data-filter="all"
-                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white cursor-pointer">All
-                            (25)</button>
-                        <button type="button" data-filter="correct"
-                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Correct</button>
-                        <button type="button" data-filter="wrong"
-                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Incorrect</button>
-                        <button type="button" data-filter="unattempted"
-                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Unattempted</button>
+            <!-- Question-by-Question Answer Key & Explanations -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+                <div
+                    class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Detailed Answer Key &amp; Solutions</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Review your selected option, correct answer, marks
+                            awarded, and step-by-step explanation.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                        <button type="button" data-review-filter="all"
+                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition cursor-pointer">
+                            All (25)
+                        </button>
+                        <button type="button" data-review-filter="Correct"
+                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                            Correct
+                        </button>
+                        <button type="button" data-review-filter="Incorrect"
+                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                            Incorrect
+                        </button>
+                        <button type="button" data-review-filter="Unattempted"
+                            class="review-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                            Unattempted
+                        </button>
                     </div>
                 </div>
 
-                <div id="review-list-container" class="space-y-4">
-                    <!-- Review cards injected via JS -->
+                <div id="answer-review-list" class="space-y-4">
+                    <!-- Review items rendered dynamically -->
                 </div>
             </div>
+        </main>
+    </div>
+
+    <!-- ==================== 6. ADMIN PORTAL — ALL EXAM ATTENDEES & MARKS ==================== -->
+    <div id="admin-screen" class="hidden flex-col min-h-screen pb-12">
+        <div class="bg-slate-900 text-white py-8 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
+            <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                        <span
+                            class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400/20 text-amber-200 border border-amber-300/30">
+                            Admin Dashboard
+                        </span>
+                        <span id="admin-total-records-badge"
+                            class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/10 text-slate-200 border border-white/15">
+                            0 Records
+                        </span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                        All Candidates Who Attended &amp; Marks
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Complete log of every candidate attempt, marks obtained out of 50, percentage, pass/fail status,
+                        and time taken.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button type="button" id="admin-export-excel-btn"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-bold shadow-md transition cursor-pointer">
+                        <span>Export All to Excel</span>
+                    </button>
+
+                    <button type="button" id="admin-clear-records-btn"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-sm font-semibold border border-rose-400/30 transition cursor-pointer">
+                        <span>Clear Records</span>
+                    </button>
+
+                    <button type="button" id="admin-back-btn"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 transition cursor-pointer">
+                        <span>Back to Exam</span>
+                    </button>
+
+                    <button type="button" id="admin-lock-btn"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-sm font-semibold border border-amber-400/30 transition cursor-pointer">
+                        <span>Lock Admin</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <!-- Admin Summary Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Attendees</div>
+                    <div id="admin-stat-attendees" class="mt-1 text-2xl font-extrabold text-slate-900">0</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Average Marks</div>
+                    <div id="admin-stat-avg-marks" class="mt-1 text-2xl font-extrabold text-emerald-600">0 / 50</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Highest Marks</div>
+                    <div id="admin-stat-top-marks" class="mt-1 text-2xl font-extrabold text-teal-600">0 / 50</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Passed (&ge; 25)</div>
+                    <div id="admin-stat-passed" class="mt-1 text-2xl font-extrabold text-indigo-600">0</div>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div
+                class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <input type="text" id="admin-search-input" placeholder="Search by candidate name or ID..."
+                    class="w-full sm:w-80 px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    <button type="button" data-admin-filter="all"
+                        class="admin-filter-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition cursor-pointer">
+                        All
+                    </button>
+                    <button type="button" data-admin-filter="PASSED"
+                        class="admin-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                        Passed
+                    </button>
+                    <button type="button" data-admin-filter="FAILED"
+                        class="admin-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                        Failed
+                    </button>
+                </div>
+            </div>
+
+            <!-- All Candidates Records Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr
+                                class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                                <th class="py-3.5 px-4">#</th>
+                                <th class="py-3.5 px-4">Candidate Name</th>
+                                <th class="py-3.5 px-4">Candidate ID</th>
+                                <th class="py-3.5 px-4">Marks</th>
+                                <th class="py-3.5 px-4">%</th>
+                                <th class="py-3.5 px-4">Status</th>
+                                <th class="py-3.5 px-4">Correct / Wrong / Skip</th>
+                                <th class="py-3.5 px-4">Submission</th>
+                                <th class="py-3.5 px-4">Time Taken</th>
+                                <th class="py-3.5 px-4">Recorded At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-records-tbody" class="divide-y divide-slate-100 text-slate-700">
+                            <!-- Rows rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="admin-empty-state" class="hidden py-12 px-4 text-center text-sm text-slate-500">
+                    No exam records found matching the current filter.
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== 7. ADMIN PIN ACCESS MODAL ==================== -->
+    <div id="admin-pin-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+            <h3 class="text-lg font-extrabold text-slate-900">Admin Access Required</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                Enter the administrator passkey to unlock candidate records and marks.
+            </p>
+            <div class="mt-2.5 rounded-lg bg-amber-50 border border-amber-200/80 px-3 py-2 text-[11px] text-amber-900">
+                <div><strong>Default Passkey:</strong> <code id="admin-passkey-hint"
+                        class="font-mono font-bold">1234</code></div>
+                <div class="text-amber-800/90 mt-0.5">Change <code class="font-mono">ADMIN_ACCESS_PIN</code> in <code
+                        class="font-mono">index.html</code> to set your own passkey.</div>
+            </div>
+            <form id="admin-pin-form" class="mt-4 space-y-3">
+                <input type="password" id="admin-pin-input" autocomplete="off" placeholder="Enter Admin PIN"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <p id="admin-pin-error" class="hidden text-xs font-semibold text-rose-600">
+                    Incorrect PIN. Access denied.
+                </p>
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" id="cancel-admin-pin-btn"
+                        class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer">
+                        Unlock Admin
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1035,6 +1296,75 @@
         const EXAM_DURATION_SECONDS = 60 * 60; // 1 Hour = 3600 seconds
         const MARKS_PER_QUESTION = 2;
         const PASSING_SCORE = 25; // 50% of 50
+        const ATTEMPT_HISTORY_STORAGE_KEY = "aptitude_exam_attempt_history_v1";
+        const ADMIN_ACCESS_PIN = "1234"; // Change this PIN as needed for your admin console
+        const ADMIN_UNLOCK_SESSION_KEY = "aptitude_exam_admin_unlocked_v1";
+
+        function loadAttemptHistory() {
+            try {
+                const raw = localStorage.getItem(ATTEMPT_HISTORY_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function isAdminUnlocked() {
+            try {
+                return sessionStorage.getItem(ADMIN_UNLOCK_SESSION_KEY) === "true";
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function setAdminUnlocked(unlocked) {
+            try {
+                if (unlocked) {
+                    sessionStorage.setItem(ADMIN_UNLOCK_SESSION_KEY, "true");
+                } else {
+                    sessionStorage.removeItem(ADMIN_UNLOCK_SESSION_KEY);
+                }
+            } catch (e) {
+                // Ignore storage errors
+            }
+            syncAdminVisibility();
+        }
+
+        function syncAdminVisibility() {
+            const unlocked = isAdminUnlocked();
+            const setupAdminBtn = document.getElementById("open-admin-btn");
+            const resultsAdminBtn = document.getElementById("results-open-admin-btn");
+
+            if (setupAdminBtn) {
+                setupAdminBtn.classList.remove("hidden");
+                setupAdminBtn.classList.add("inline-flex");
+                setupAdminBtn.title = unlocked
+                    ? "Admin Records (Unlocked)"
+                    : "Admin Records (Password Required)";
+            }
+            if (resultsAdminBtn) {
+                resultsAdminBtn.classList.remove("hidden");
+                resultsAdminBtn.classList.add("inline-flex");
+                resultsAdminBtn.title = unlocked
+                    ? "Admin Records (Unlocked)"
+                    : "Admin Records (Password Required)";
+            }
+            if (!unlocked && adminScreen && !adminScreen.classList.contains("hidden")) {
+                closeAdminScreen();
+            }
+        }
+
+        function saveAttemptToHistory(record) {
+            const history = loadAttemptHistory();
+            history.push(record);
+            try {
+                localStorage.setItem(ATTEMPT_HISTORY_STORAGE_KEY, JSON.stringify(history));
+            } catch (e) {
+                // Ignore storage quota or private mode restrictions
+            }
+            return history;
+        }
 
         let state = {
             candidateName: "",
@@ -1048,13 +1378,307 @@
             isSubmitted: false,
             submissionReason: "Manual Submission",
             viewMode: "single", // 'single' or 'all'
-            paletteFilter: "all" // 'all', 'answered', 'unanswered', 'review'
+            paletteFilter: "all", // 'all', 'answered', 'unanswered', 'review'
+            lastResult: null,
+            attemptHistory: loadAttemptHistory()
         };
 
         // ==================== DOM REFERENCES ====================
         const setupScreen = document.getElementById("setup-screen");
         const examScreen = document.getElementById("exam-screen");
         const resultsScreen = document.getElementById("results-screen");
+        const adminScreen = document.getElementById("admin-screen");
+
+        let adminFilterStatus = "all";
+        let adminSearchQuery = "";
+        let previousScreenBeforeAdmin = "setup";
+        let pendingAdminSourceScreen = "setup";
+
+        const adminPinModal = document.getElementById("admin-pin-modal");
+        const adminPinForm = document.getElementById("admin-pin-form");
+        const adminPinInput = document.getElementById("admin-pin-input");
+        const adminPinError = document.getElementById("admin-pin-error");
+        const adminPasskeyHint = document.getElementById("admin-passkey-hint");
+        if (adminPasskeyHint) {
+            adminPasskeyHint.textContent = ADMIN_ACCESS_PIN;
+        }
+
+        function openAdminPinModal(fromScreen) {
+            pendingAdminSourceScreen = fromScreen || "setup";
+            adminPinError.classList.add("hidden");
+            adminPinInput.value = "";
+            adminPinModal.classList.remove("hidden");
+            adminPinModal.classList.add("flex");
+            setTimeout(() => adminPinInput.focus(), 50);
+        }
+
+        function closeAdminPinModal() {
+            adminPinModal.classList.add("hidden");
+            adminPinModal.classList.remove("flex");
+            adminPinError.classList.add("hidden");
+            adminPinInput.value = "";
+        }
+
+        // Keyboard shortcut for Admin: Ctrl + Shift + A (or Cmd + Shift + A)
+        document.addEventListener("keydown", function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && String(e.key || "").toLowerCase() === "a") {
+                e.preventDefault();
+                if (!examScreen.classList.contains("hidden")) {
+                    return; // Do not interrupt active timed exam
+                }
+                if (isAdminUnlocked()) {
+                    const source = !resultsScreen.classList.contains("hidden") ? "results" : "setup";
+                    openAdminScreen(source);
+                } else {
+                    const source = !resultsScreen.classList.contains("hidden") ? "results" : "setup";
+                    openAdminPinModal(source);
+                }
+            }
+        });
+
+        adminPinForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            if (adminPinInput.value === ADMIN_ACCESS_PIN) {
+                setAdminUnlocked(true);
+                closeAdminPinModal();
+                openAdminScreen(pendingAdminSourceScreen);
+            } else {
+                adminPinError.classList.remove("hidden");
+                adminPinInput.select();
+            }
+        });
+
+        document.getElementById("cancel-admin-pin-btn").addEventListener("click", closeAdminPinModal);
+        document.getElementById("admin-lock-btn").addEventListener("click", function () {
+            setAdminUnlocked(false);
+            closeAdminScreen();
+        });
+
+        function syncAdminCounters() {
+            const count = state.attemptHistory.length;
+            const setupBadge = document.getElementById("setup-admin-count");
+            if (setupBadge) setupBadge.textContent = count;
+            const totalBadge = document.getElementById("admin-total-records-badge");
+            if (totalBadge) totalBadge.textContent = `${count} ${count === 1 ? "Record" : "Records"}`;
+        }
+
+        function renderAdminRecords() {
+            const records = state.attemptHistory || [];
+            syncAdminCounters();
+
+            const totalAttendees = records.length;
+            const totalMarksSum = records.reduce((acc, r) => acc + (Number(r.totalScore) || 0), 0);
+            const avgMarks = totalAttendees > 0 ? (totalMarksSum / totalAttendees).toFixed(1) : "0.0";
+            const topMarks = totalAttendees > 0
+                ? Math.max(...records.map(r => Number(r.totalScore) || 0))
+                : 0;
+            const passedCount = records.filter(r => r.status === "PASSED").length;
+
+            document.getElementById("admin-stat-attendees").textContent = totalAttendees;
+            document.getElementById("admin-stat-avg-marks").textContent = `${avgMarks} / 50`;
+            document.getElementById("admin-stat-top-marks").textContent = `${topMarks} / 50`;
+            document.getElementById("admin-stat-passed").textContent = passedCount;
+
+            const q = adminSearchQuery.trim().toLowerCase();
+            const filtered = records.filter(rec => {
+                const matchesStatus = adminFilterStatus === "all" || rec.status === adminFilterStatus;
+                const matchesQuery = !q ||
+                    String(rec.candidateName || "").toLowerCase().includes(q) ||
+                    String(rec.candidateId || "").toLowerCase().includes(q);
+                return matchesStatus && matchesQuery;
+            });
+
+            const tbody = document.getElementById("admin-records-tbody");
+            const emptyState = document.getElementById("admin-empty-state");
+            tbody.innerHTML = "";
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+
+            filtered.forEach((rec, idx) => {
+                const pctText = typeof rec.percentage === "string"
+                    ? rec.percentage.replace(/%$/, "")
+                    : rec.percentage;
+                const isPass = rec.status === "PASSED";
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50/80 transition";
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-semibold text-slate-500">${idx + 1}</td>
+                    <td class="py-3 px-4 font-bold text-slate-900">${escapeHTML(rec.candidateName)}</td>
+                    <td class="py-3 px-4 font-mono text-xs text-slate-600">${escapeHTML(rec.candidateId)}</td>
+                    <td class="py-3 px-4 font-extrabold text-emerald-700">${rec.totalScore} / ${rec.maxScore || 50}</td>
+                    <td class="py-3 px-4 font-semibold">${escapeHTML(pctText)}%</td>
+                    <td class="py-3 px-4">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${isPass
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-rose-100 text-rose-800"
+                    }">${escapeHTML(rec.status)}</span>
+                    </td>
+                    <td class="py-3 px-4 text-xs font-mono">${rec.correctCount} / ${rec.wrongCount} / ${rec.unattemptedCount}</td>
+                    <td class="py-3 px-4 text-xs text-slate-600">${escapeHTML(rec.submissionReason || "")}</td>
+                    <td class="py-3 px-4 font-mono text-xs">${escapeHTML(rec.timeTakenFormatted || "00:00")}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">${escapeHTML(rec.recordedAt || "")}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openAdminScreen(fromScreen) {
+            if (!isAdminUnlocked()) {
+                openAdminPinModal(fromScreen || "setup");
+                return;
+            }
+            previousScreenBeforeAdmin = fromScreen || "setup";
+            setupScreen.classList.add("hidden");
+            resultsScreen.classList.add("hidden");
+            resultsScreen.classList.remove("flex");
+            adminScreen.classList.remove("hidden");
+            adminScreen.classList.add("flex");
+            renderAdminRecords();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function closeAdminScreen() {
+            adminScreen.classList.add("hidden");
+            adminScreen.classList.remove("flex");
+            if (previousScreenBeforeAdmin === "results" && state.lastResult) {
+                resultsScreen.classList.remove("hidden");
+                resultsScreen.classList.add("flex");
+            } else {
+                setupScreen.classList.remove("hidden");
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        document.getElementById("open-admin-btn").addEventListener("click", () => openAdminScreen("setup"));
+        document.getElementById("results-open-admin-btn").addEventListener("click", () => openAdminScreen("results"));
+        document.getElementById("admin-back-btn").addEventListener("click", closeAdminScreen);
+
+        document.getElementById("admin-search-input").addEventListener("input", (e) => {
+            adminSearchQuery = e.target.value;
+            renderAdminRecords();
+        });
+
+        document.querySelectorAll(".admin-filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                adminFilterStatus = btn.getAttribute("data-admin-filter");
+                document.querySelectorAll(".admin-filter-btn").forEach(b => {
+                    b.className = "admin-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+                });
+                btn.className = "admin-filter-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition cursor-pointer";
+                renderAdminRecords();
+            });
+        });
+
+        document.getElementById("admin-clear-records-btn").addEventListener("click", () => {
+            state.attemptHistory = [];
+            try {
+                localStorage.removeItem(ATTEMPT_HISTORY_STORAGE_KEY);
+            } catch (e) {
+                // Ignore storage errors
+            }
+            renderAdminRecords();
+        });
+
+        document.getElementById("admin-export-excel-btn").addEventListener("click", () => {
+            if (state.lastResult) {
+                exportExamResultsToExcel();
+                return;
+            }
+            const records = state.attemptHistory || [];
+            if (records.length === 0) return;
+
+            const allRecordsRows = [
+                [
+                    "Attempt #",
+                    "Candidate Name",
+                    "Roll / Candidate ID",
+                    "Submission Status",
+                    "Marks Obtained",
+                    "Total Marks",
+                    "Percentage (%)",
+                    "Result",
+                    "Correct",
+                    "Incorrect",
+                    "Unattempted",
+                    "Time Taken",
+                    "Recorded At"
+                ],
+                ...records.map((rec, idx) => [
+                    idx + 1,
+                    rec.candidateName,
+                    rec.candidateId,
+                    rec.submissionReason,
+                    rec.totalScore,
+                    rec.maxScore || 50,
+                    typeof rec.percentage === "string" ? rec.percentage : `${rec.percentage}%`,
+                    rec.status,
+                    rec.correctCount,
+                    rec.wrongCount,
+                    rec.unattemptedCount,
+                    rec.timeTakenFormatted,
+                    rec.recordedAt || ""
+                ])
+            ];
+
+            try {
+                if (typeof XLSX !== "undefined" && XLSX && XLSX.utils) {
+                    const wb = XLSX.utils.book_new();
+                    const ws = XLSX.utils.aoa_to_sheet(allRecordsRows);
+                    XLSX.utils.book_append_sheet(wb, ws, "All Attempt Records");
+                    XLSX.writeFile(wb, "All_Exam_Candidate_Records.xlsx");
+                    return;
+                }
+            } catch (err) {
+                // Fallback below
+            }
+
+            const xmlRows = allRecordsRows
+                .map(row => `<Row>${row.map(v => `<Cell><Data ss:Type="${typeof v === "number" ? "Number" : "String"}">${escapeHTML(v)}</Data></Cell>`).join("")}</Row>`)
+                .join("");
+            const xml = `<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="All Attempt Records"><Table>${xmlRows}</Table></Worksheet></Workbook>`;
+            const blob = new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "All_Exam_Candidate_Records.xls";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+
+        syncAdminCounters();
+        syncAdminVisibility();
+
+        // ==================== THEME SWITCHER (LIGHT / DARK) ====================
+        function syncThemeLabels() {
+            const isDark = document.documentElement.classList.contains("dark-theme");
+            document.querySelectorAll("#theme-toggle-setup .theme-label").forEach(el => {
+                el.textContent = isDark ? "Light Theme" : "Dark Theme";
+            });
+            document.querySelectorAll("#theme-toggle-exam .theme-label").forEach(el => {
+                el.textContent = isDark ? "Light" : "Dark";
+            });
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle("dark-theme");
+            try {
+                localStorage.setItem("aptitude_exam_theme", isDark ? "dark" : "light");
+            } catch (e) {
+                // Ignore storage errors
+            }
+            syncThemeLabels();
+        }
+
+        document.getElementById("theme-toggle-setup").addEventListener("click", toggleTheme);
+        document.getElementById("theme-toggle-exam").addEventListener("click", toggleTheme);
+        syncThemeLabels();
 
         const candidateForm = document.getElementById("candidate-form");
         const setupError = document.getElementById("setup-error");
@@ -1216,14 +1840,14 @@
                 optionBtn.setAttribute("aria-checked", isSelected ? "true" : "false");
 
                 optionBtn.className = `w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-3.5 cursor-pointer group ${isSelected
-                        ? "border-indigo-600 bg-indigo-50/80 text-slate-900 shadow-sm"
-                        : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50/70 text-slate-700"
+                        ? "border-emerald-600 bg-emerald-50/80 text-slate-900 shadow-sm"
+                        : "border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50/70 text-slate-700"
                     }`;
 
                 optionBtn.innerHTML = `
                     <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 transition-colors ${isSelected
-                        ? "bg-indigo-600 text-white"
-                        : "bg-slate-100 text-slate-600 group-hover:bg-indigo-100 group-hover:text-indigo-700"
+                        ? "bg-emerald-600 text-white"
+                        : "bg-slate-100 text-slate-600 group-hover:bg-emerald-100 group-hover:text-emerald-800"
                     }">
                         ${optionLetters[optIdx]}
                     </span>
@@ -1261,10 +1885,10 @@
                     optionsHTML += `
                         <button type="button" data-q="${qIdx}" data-opt="${optIdx}"
                             class="all-view-option w-full text-left p-3.5 rounded-xl border transition flex items-center gap-3 cursor-pointer ${checked
-                            ? "border-indigo-600 bg-indigo-50/80 text-slate-900 font-semibold"
-                            : "border-slate-200 hover:border-indigo-300 text-slate-700"
+                            ? "border-emerald-600 bg-emerald-50/80 text-slate-900 font-semibold"
+                            : "border-slate-200 hover:border-emerald-300 text-slate-700"
                         }">
-                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${checked ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600"
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${checked ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"
                         }">${optionLetters[optIdx]}</span>
                             <span class="text-sm">${escapeHTML(optText)}</span>
                         </button>
@@ -1274,8 +1898,8 @@
                 card.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">Q${q.id} (+2 Marks)</span>
-                            <span class="text-xs font-medium text-indigo-800 bg-indigo-50/70 border border-indigo-200/60 px-2 py-0.5 rounded">${escapeHTML(q.category)}</span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800">Q${q.id} (+2 Marks)</span>
+                            <span class="text-xs font-medium text-teal-900 bg-teal-50/80 border border-teal-200/60 px-2 py-0.5 rounded">${escapeHTML(q.category)}</span>
                         </div>
                         <button type="button" data-q="${qIdx}"
                             class="all-view-review text-xs font-semibold px-3 py-1 rounded-lg border transition cursor-pointer ${isReview
@@ -1327,17 +1951,17 @@
         function switchViewMode(mode) {
             state.viewMode = mode;
             if (mode === "single") {
-                viewSingleBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer";
+                viewSingleBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-700 shadow-sm transition cursor-pointer";
                 viewAllBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
                 singleQuestionContainer.classList.remove("hidden");
                 allQuestionsContainer.classList.add("hidden");
                 renderCurrentQuestion();
             } else {
-                viewAllBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer";
+                viewAllBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-700 shadow-sm transition cursor-pointer";
                 viewSingleBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
                 singleQuestionContainer.classList.add("hidden");
                 allQuestionsContainer.classList.remove("hidden");
-                EXAM_QUESTIONS.forEach((_, i) => {state.visited[i] = true;});
+                EXAM_QUESTIONS.forEach((_, i) => { state.visited[i] = true; });
                 renderAllQuestionsView();
                 updateStatsAndProgress();
                 renderQuestionPalette();
@@ -1425,7 +2049,7 @@
                     statusClasses = "bg-rose-100 border-rose-300 text-rose-800 font-semibold";
                 }
 
-                const ringClass = isCurrent ? "ring-2 ring-offset-2 ring-indigo-600 scale-105" : "";
+                const ringClass = isCurrent ? "ring-2 ring-offset-2 ring-emerald-600 scale-105" : "";
 
                 btn.className = `h-10 rounded-xl border text-sm font-semibold transition-all cursor-pointer flex items-center justify-center ${statusClasses} ${ringClass}`;
 
@@ -1450,7 +2074,7 @@
                 document.querySelectorAll(".palette-filter-btn").forEach(b => {
                     b.className = "palette-filter-btn px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
                 });
-                btn.className = "palette-filter-btn px-2 py-1.5 rounded-lg bg-indigo-600 text-white transition cursor-pointer";
+                btn.className = "palette-filter-btn px-2 py-1.5 rounded-lg bg-emerald-600 text-white transition cursor-pointer";
                 renderQuestionPalette();
             });
         });
@@ -1543,28 +2167,96 @@
             const percentage = Math.round((totalScore / maxScore) * 100);
             const isPassed = totalScore >= PASSING_SCORE;
             const secondsTaken = EXAM_DURATION_SECONDS - state.remainingSeconds;
+            const exportedTimestamp = new Date().toLocaleString();
 
-            // Update Results Header, Timeout Banner & Badges
-            const timeoutBanner = document.getElementById("results-timeout-banner");
-            const reasonBadge = document.getElementById("submission-reason-badge");
-            reasonBadge.textContent = reason;
-            if (reason.includes("Time Out")) {
-                reasonBadge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30";
-                timeoutBanner.classList.remove("hidden");
-            } else {
-                reasonBadge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
-                timeoutBanner.classList.add("hidden");
+            // Store latest evaluation snapshot for Excel export
+            const currentResult = {
+                candidateName: state.candidateName,
+                candidateId: state.candidateId,
+                submissionReason: reason,
+                totalScore,
+                maxScore,
+                percentage,
+                status: isPassed ? "PASSED" : "FAILED",
+                correctCount,
+                wrongCount,
+                unattemptedCount,
+                timeTakenFormatted: formatTimeMMSS(secondsTaken),
+                secondsTaken,
+                recordedAt: exportedTimestamp,
+                topicBreakdown: APTITUDE_TOPICS.map(topicName => {
+                    const totalQs = topicTotalMap[topicName] || 5;
+                    const corrQs = topicCorrectMap[topicName] || 0;
+                    const topicMarks = corrQs * MARKS_PER_QUESTION;
+                    const topicMaxMarks = totalQs * MARKS_PER_QUESTION;
+                    return {
+                        topic: topicName,
+                        correct: corrQs,
+                        totalQuestions: totalQs,
+                        marksObtained: topicMarks,
+                        maxMarks: topicMaxMarks,
+                        percentage: Math.round((topicMarks / topicMaxMarks) * 100)
+                    };
+                }),
+                responses: EXAM_QUESTIONS.map((q, idx) => {
+                    const userAns = state.answers[idx];
+                    const isCorrect = userAns === q.correctIndex;
+                    const isUnattempted = userAns === null;
+                    const responseStatus = isUnattempted ? "Unattempted" : (isCorrect ? "Correct" : "Incorrect");
+                    const marksAwarded = isCorrect ? MARKS_PER_QUESTION : 0;
+                    return {
+                        qNo: q.id,
+                        topic: q.category,
+                        question: q.question,
+                        selectedOption: isUnattempted ? "Not Answered" : `${optionLetters[userAns]}. ${q.options[userAns]}`,
+                        correctOption: `${optionLetters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+                        status: responseStatus,
+                        marksAwarded,
+                        maxMarks: MARKS_PER_QUESTION,
+                        explanation: q.explanation
+                    };
+                })
+            };
+
+            state.lastResult = currentResult;
+
+            // Append this attempt to persistent attempt history so all records appear in Excel
+            const historyEntry = {
+                candidateName: currentResult.candidateName,
+                candidateId: currentResult.candidateId,
+                submissionReason: currentResult.submissionReason,
+                totalScore: currentResult.totalScore,
+                maxScore: currentResult.maxScore,
+                percentage: currentResult.percentage,
+                status: currentResult.status,
+                correctCount: currentResult.correctCount,
+                wrongCount: currentResult.wrongCount,
+                unattemptedCount: currentResult.unattemptedCount,
+                timeTakenFormatted: currentResult.timeTakenFormatted,
+                recordedAt: currentResult.recordedAt
+            };
+            state.attemptHistory = saveAttemptToHistory(historyEntry);
+
+            const historyBadge = document.getElementById("attempt-history-count-badge");
+            if (historyBadge) {
+                const count = state.attemptHistory.length;
+                historyBadge.textContent = `${count} ${count === 1 ? "Attempt" : "Attempts"} Recorded`;
             }
 
             document.getElementById("result-candidate-info").textContent = `${state.candidateName} • ${state.candidateId}`;
 
+            const reasonBadge = document.getElementById("submission-reason-badge");
+            if (reasonBadge) {
+                reasonBadge.textContent = reason;
+            }
+
             const passFailBadge = document.getElementById("pass-fail-badge");
             if (isPassed) {
                 passFailBadge.textContent = "PASSED";
-                passFailBadge.className = "px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 bg-emerald-100 text-emerald-800 border border-emerald-200";
+                passFailBadge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 bg-emerald-100 text-emerald-800 border border-emerald-200";
             } else {
                 passFailBadge.textContent = "FAILED";
-                passFailBadge.className = "px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 bg-rose-100 text-rose-800 border border-rose-200";
+                passFailBadge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 bg-rose-100 text-rose-800 border border-rose-200";
             }
 
             document.getElementById("final-score").textContent = totalScore;
@@ -1589,139 +2281,286 @@
                 card.innerHTML = `
                     <div>
                         <div class="flex items-start justify-between gap-2 mb-1.5">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Topic ${tIdx + 1}</span>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Topic ${tIdx + 1}</span>
                             <span class="text-sm font-extrabold text-slate-900 shrink-0">${topicMarks} / ${topicMaxMarks}</span>
                         </div>
                         <h4 class="text-xs font-bold text-slate-800 leading-snug mb-2.5">${escapeHTML(topicName)}</h4>
                     </div>
                     <div>
-                        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                            <div class="bg-indigo-600 h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                            <span>${corrQs}/${totalQs} Correct</span>
+                            <span>${pct}%</span>
                         </div>
-                        <div class="text-[11px] text-slate-500 mt-1.5">${corrQs}/${totalQs} correct (${pct}%)</div>
+                        <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-emerald-600 h-1.5 rounded-full" style="width: ${pct}%"></div>
+                        </div>
                     </div>
                 `;
                 topicGrid.appendChild(card);
             });
 
-            // Reset filter pills to All and Render Detailed Review Cards
-            document.querySelectorAll(".review-filter-btn").forEach((b, idx) => {
-                b.className = idx === 0
-                    ? "review-filter-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white cursor-pointer"
-                    : "review-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer";
-            });
-            renderReviewList("all");
+            renderAnswerReviewList("all");
+            syncAdminCounters();
 
-            // Switch to Results Screen
+            // Switch from Exam Screen to Results Screen
             examScreen.classList.add("hidden");
             examScreen.classList.remove("flex");
+            adminScreen.classList.add("hidden");
+            adminScreen.classList.remove("flex");
             resultsScreen.classList.remove("hidden");
             resultsScreen.classList.add("flex");
-            window.scrollTo({top: 0, behavior: "smooth"});
+            window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
-        function renderReviewList(filter) {
-            const container = document.getElementById("review-list-container");
-            container.innerHTML = "";
+        function renderAnswerReviewList(filterStatus) {
+            const listEl = document.getElementById("answer-review-list");
+            if (!listEl || !state.lastResult) return;
 
-            EXAM_QUESTIONS.forEach((q, idx) => {
-                const userAns = state.answers[idx];
-                const isCorrect = userAns === q.correctIndex;
-                const isUnattempted = userAns === null;
+            const items = state.lastResult.responses.filter(item => {
+                if (!filterStatus || filterStatus === "all") return true;
+                return item.status === filterStatus;
+            });
 
-                if (filter === "correct" && !isCorrect) return;
-                if (filter === "wrong" && (isCorrect || isUnattempted)) return;
-                if (filter === "unattempted" && !isUnattempted) return;
+            listEl.innerHTML = "";
+            if (items.length === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-xl border border-slate-200">No questions in this filter.</div>`;
+                return;
+            }
 
-                let statusBadge = "";
-                let borderAccent = "border-slate-200";
-                let marksText = "0 / +2 Marks";
-
-                if (isCorrect) {
-                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Correct</span>`;
-                    borderAccent = "border-emerald-200";
-                    marksText = "+2 / +2 Marks";
-                } else if (isUnattempted) {
-                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Unattempted</span>`;
-                    borderAccent = "border-slate-200";
-                } else {
-                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Incorrect</span>`;
-                    borderAccent = "border-rose-200";
-                }
-
-                let optionsHTML = "";
-                q.options.forEach((opt, optIdx) => {
-                    const isUserChoice = userAns === optIdx;
-                    const isRightAnswer = q.correctIndex === optIdx;
-
-                    let optStyle = "border-slate-200 bg-white text-slate-600";
-                    let tag = "";
-
-                    if (isRightAnswer) {
-                        optStyle = "border-emerald-500 bg-emerald-50/90 text-emerald-950 font-semibold";
-                        tag = `<span class="ml-auto text-xs font-bold text-emerald-700 shrink-0">Correct Answer</span>`;
-                    } else if (isUserChoice && !isRightAnswer) {
-                        optStyle = "border-rose-400 bg-rose-50/90 text-rose-950 font-semibold";
-                        tag = `<span class="ml-auto text-xs font-bold text-rose-700 shrink-0">Your Choice</span>`;
-                    }
-
-                    optionsHTML += `
-                        <div class="p-3 rounded-xl border ${optStyle} flex items-center gap-2.5 text-sm">
-                            <span class="w-6 h-6 rounded-md bg-white border border-current/20 flex items-center justify-center text-xs font-bold shrink-0">
-                                ${optionLetters[optIdx]}
-                            </span>
-                            <span>${escapeHTML(opt)}</span>
-                            ${tag}
-                        </div>
-                    `;
-                });
+            items.forEach(item => {
+                const badgeClass = item.status === "Correct"
+                    ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                    : item.status === "Incorrect"
+                        ? "bg-rose-100 text-rose-800 border-rose-200"
+                        : "bg-slate-200 text-slate-700 border-slate-300";
 
                 const card = document.createElement("div");
-                card.className = `bg-white rounded-2xl border-2 ${borderAccent} p-5 sm:p-6 shadow-sm space-y-4`;
+                card.className = "p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3";
                 card.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-sm font-extrabold text-slate-900">Question ${q.id}</span>
-                            <span class="text-xs font-medium text-indigo-800 bg-indigo-50 border border-indigo-200/70 px-2 py-0.5 rounded">${escapeHTML(q.category)}</span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-900">Q${item.qNo}</span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-teal-50 text-teal-900 border border-teal-200/70">${escapeHTML(item.topic)}</span>
                         </div>
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-xs font-bold text-slate-600">${marksText}</span>
-                            ${statusBadge}
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeClass}">${escapeHTML(item.status)}</span>
+                            <span class="text-xs font-extrabold text-slate-800">${item.marksAwarded} / ${item.maxMarks} Marks</span>
                         </div>
                     </div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHTML(q.question)}</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        ${optionsHTML}
+                    <p class="text-sm sm:text-base font-bold text-slate-900">${escapeHTML(item.question)}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <div class="p-3 rounded-lg bg-white border border-slate-200">
+                            <span class="font-semibold text-slate-500 block text-xs mb-0.5">Your Answer</span>
+                            <span class="font-bold ${item.status === "Correct" ? "text-emerald-700" : (item.status === "Incorrect" ? "text-rose-700" : "text-slate-600")}">${escapeHTML(item.selectedOption)}</span>
+                        </div>
+                        <div class="p-3 rounded-lg bg-white border border-emerald-200">
+                            <span class="font-semibold text-slate-500 block text-xs mb-0.5">Correct Answer</span>
+                            <span class="font-bold text-emerald-700">${escapeHTML(item.correctOption)}</span>
+                        </div>
                     </div>
-                    <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3.5 text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">
-                        <strong class="text-indigo-900">Step-by-Step Explanation:</strong>
-${escapeHTML(q.explanation)}
+                    <div class="p-3.5 rounded-lg bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">
+                        <span class="font-bold text-slate-900 block mb-1">Explanation:</span>${escapeHTML(item.explanation)}
                     </div>
                 `;
-                container.appendChild(card);
+                listEl.appendChild(card);
             });
-
-            if (container.children.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
-                        No questions match the selected filter.
-                    </div>
-                `;
-            }
         }
 
-        // Review Filter Pills
         document.querySelectorAll(".review-filter-btn").forEach(btn => {
             btn.addEventListener("click", () => {
+                const filter = btn.getAttribute("data-review-filter");
                 document.querySelectorAll(".review-filter-btn").forEach(b => {
-                    b.className = "review-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer";
+                    b.className = "review-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
                 });
-                btn.className = "review-filter-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white cursor-pointer";
-                renderReviewList(btn.getAttribute("data-filter"));
+                btn.className = "review-filter-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition cursor-pointer";
+                renderAnswerReviewList(filter);
             });
         });
 
-        // ==================== 6. RETAKE EXAM RESET ====================
+        // ==================== 6. EXPORT MARKS & RESPONSES TO EXCEL ====================
+        function exportExamResultsToExcel() {
+            const res = state.lastResult;
+            if (!res) return;
+
+            const allRecords = state.attemptHistory && state.attemptHistory.length > 0
+                ? state.attemptHistory
+                : [res];
+
+            const safeId = (res.candidateId || "Candidate").replace(/[^a-zA-Z0-9_-]/g, "_");
+            const fileName = `Aptitude_Exam_Result_${safeId}.xlsx`;
+
+            const summaryRows = [
+                ["Field", "Value"],
+                ["Candidate Name", res.candidateName],
+                ["Roll / Candidate ID", res.candidateId],
+                ["Submission Status", res.submissionReason],
+                ["Marks Obtained", res.totalScore],
+                ["Total Marks", res.maxScore],
+                ["Percentage (%)", `${res.percentage}%`],
+                ["Result", res.status],
+                ["Correct Answers", res.correctCount],
+                ["Incorrect Answers", res.wrongCount],
+                ["Unattempted Questions", res.unattemptedCount],
+                ["Time Taken", res.timeTakenFormatted],
+                ["Total Recorded Attempts", allRecords.length],
+                ["Exported At", new Date().toLocaleString()]
+            ];
+
+            const topicRows = [
+                ["Topic", "Correct", "Total Questions", "Marks Obtained", "Max Marks", "Accuracy (%)"],
+                ...res.topicBreakdown.map(t => [
+                    t.topic,
+                    t.correct,
+                    t.totalQuestions,
+                    t.marksObtained,
+                    t.maxMarks,
+                    `${t.percentage}%`
+                ])
+            ];
+
+            const responseRows = [
+                [
+                    "Q. No.",
+                    "Topic",
+                    "Question",
+                    "Candidate Response",
+                    "Correct Answer",
+                    "Status",
+                    "Marks Awarded",
+                    "Max Marks",
+                    "Explanation"
+                ],
+                ...res.responses.map(r => [
+                    r.qNo,
+                    r.topic,
+                    r.question,
+                    r.selectedOption,
+                    r.correctOption,
+                    r.status,
+                    r.marksAwarded,
+                    r.maxMarks,
+                    r.explanation
+                ])
+            ];
+
+            const allRecordsRows = [
+                [
+                    "Attempt #",
+                    "Candidate Name",
+                    "Roll / Candidate ID",
+                    "Submission Status",
+                    "Marks Obtained",
+                    "Total Marks",
+                    "Percentage (%)",
+                    "Result",
+                    "Correct",
+                    "Incorrect",
+                    "Unattempted",
+                    "Time Taken",
+                    "Recorded At"
+                ],
+                ...allRecords.map((rec, idx) => [
+                    idx + 1,
+                    rec.candidateName,
+                    rec.candidateId,
+                    rec.submissionReason,
+                    rec.totalScore,
+                    rec.maxScore,
+                    typeof rec.percentage === "string" ? rec.percentage : `${rec.percentage}%`,
+                    rec.status,
+                    rec.correctCount,
+                    rec.wrongCount,
+                    rec.unattemptedCount,
+                    rec.timeTakenFormatted,
+                    rec.recordedAt || ""
+                ])
+            ];
+
+            try {
+                if (typeof XLSX !== "undefined" && XLSX && XLSX.utils) {
+                    const wb = XLSX.utils.book_new();
+                    const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+                    const wsTopics = XLSX.utils.aoa_to_sheet(topicRows);
+                    const wsResponses = XLSX.utils.aoa_to_sheet(responseRows);
+                    const wsAllRecords = XLSX.utils.aoa_to_sheet(allRecordsRows);
+
+                    wsSummary["!cols"] = [{ wch: 26 }, { wch: 32 }];
+                    wsTopics["!cols"] = [{ wch: 52 }, { wch: 10 }, { wch: 16 }, { wch: 16 }, { wch: 12 }, { wch: 14 }];
+                    wsResponses["!cols"] = [
+                        { wch: 8 },
+                        { wch: 36 },
+                        { wch: 54 },
+                        { wch: 28 },
+                        { wch: 28 },
+                        { wch: 14 },
+                        { wch: 15 },
+                        { wch: 12 },
+                        { wch: 56 }
+                    ];
+                    wsAllRecords["!cols"] = [
+                        { wch: 11 },
+                        { wch: 22 },
+                        { wch: 20 },
+                        { wch: 24 },
+                        { wch: 16 },
+                        { wch: 13 },
+                        { wch: 15 },
+                        { wch: 11 },
+                        { wch: 10 },
+                        { wch: 11 },
+                        { wch: 13 },
+                        { wch: 13 },
+                        { wch: 22 }
+                    ];
+
+                    XLSX.utils.book_append_sheet(wb, wsSummary, "Score Summary");
+                    XLSX.utils.book_append_sheet(wb, wsTopics, "Topic Marks");
+                    XLSX.utils.book_append_sheet(wb, wsResponses, "Question Responses");
+                    XLSX.utils.book_append_sheet(wb, wsAllRecords, "All Attempt Records");
+
+                    XLSX.writeFile(wb, fileName);
+                    return;
+                }
+            } catch (err) {
+                // Fallback to SpreadsheetML (.xls) download if XLSX library fails
+            }
+
+            // SpreadsheetML XML fallback (.xls) that opens natively in Microsoft Excel
+            const xmlCell = (val) => {
+                const isNum = typeof val === "number" && !Number.isNaN(val);
+                return `<Cell><Data ss:Type="${isNum ? "Number" : "String"}">${escapeHTML(val)}</Data></Cell>`;
+            };
+            const buildSheetXml = (sheetTitle, rows) => {
+                const xmlRows = rows
+                    .map(row => `<Row>${row.map(xmlCell).join("")}</Row>`)
+                    .join("");
+                return `<Worksheet ss:Name="${escapeHTML(sheetTitle)}"><Table>${xmlRows}</Table></Worksheet>`;
+            };
+
+            const workbookXml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+${buildSheetXml("Score Summary", summaryRows)}
+${buildSheetXml("Topic Marks", topicRows)}
+${buildSheetXml("Question Responses", responseRows)}
+${buildSheetXml("All Attempt Records", allRecordsRows)}
+</Workbook>`;
+
+            const blob = new Blob([workbookXml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Aptitude_Exam_Result_${safeId}.xls`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        document.getElementById("download-excel-btn").addEventListener("click", exportExamResultsToExcel);
+
+        // ==================== 7. RETAKE EXAM RESET ====================
         document.getElementById("retake-exam-btn").addEventListener("click", () => {
             if (state.timerInterval) clearInterval(state.timerInterval);
 
@@ -1743,7 +2582,9 @@ ${escapeHTML(q.explanation)}
                 isSubmitted: false,
                 submissionReason: "Manual Submission",
                 viewMode: "single",
-                paletteFilter: "all"
+                paletteFilter: "all",
+                lastResult: null,
+                attemptHistory: loadAttemptHistory()
             };
 
             updateTimerVisuals();
@@ -1752,7 +2593,7 @@ ${escapeHTML(q.explanation)}
             resultsScreen.classList.add("hidden");
             resultsScreen.classList.remove("flex");
             setupScreen.classList.remove("hidden");
-            window.scrollTo({top: 0, behavior: "smooth"});
+            window.scrollTo({ top: 0, behavior: "smooth" });
         });
 
         // Utility: Prevent XSS when injecting strings
